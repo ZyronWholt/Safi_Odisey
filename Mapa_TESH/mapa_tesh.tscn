@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" uid="uid://dte1uglka3qdv" path="res://Jugadores/SIST_SAFI/SISTSAFI_Lateral2-Sheet.png" id="18_to8tk"]
 [ext_resource type="Texture2D" uid="uid://b73w7re0qjfn1" path="res://Jugadores/SIST_SAFI/SISTSAFI_Lateral1-Sheet.png" id="19_4377e"]
 [ext_resource type="AudioStream" uid="uid://dba5msj2nnyfk" path="res://Musica/1.mp3" id="20_2plxk"]
+[ext_resource type="Script" uid="uid://xt0kwek74uyb" path="res://Mision_Gastronomia/gastronomia/integracion/PuertaSalon.gd" id="22_c08r1"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4ulww"]
 texture = ExtResource("2_ghiq2")
@@ -2220,6 +2221,9 @@ sources/3 = SubResource("TileSetAtlasSource_kjxjd")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_entrada_salon"]
 size = Vector2(180, 80)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u6spt"]
+size = Vector2(120, 58)
+
 [node name="Mapa_Tesh" type="Node2D" unique_id=2110517242]
 script = ExtResource("1_ktlgr")
 
@@ -2253,7 +2257,7 @@ tile_set = SubResource("TileSet_mhksu")
 [node name="Objetos_YSort" type="Node2D" parent="." unique_id=1548604520]
 y_sort_enabled = true
 
-[node name="Jugador" type="CharacterBody2D" parent="Objetos_YSort" unique_id=1404004909]
+[node name="Jugador" type="CharacterBody2D" parent="Objetos_YSort" unique_id=1404004909 groups=["player"]]
 y_sort_enabled = true
 position = Vector2(556, 463)
 script = ExtResource("15_ktlgr")
@@ -2298,3 +2302,13 @@ offset_right = 360.0
 offset_bottom = 64.0
 theme_override_font_sizes/font_size = 24
 text = "E para entrar al salón"
+
+[node name="PuertaGastronomia" type="Area2D" parent="." unique_id=1318610165]
+position = Vector2(3735, -3026)
+script = ExtResource("22_c08r1")
+nivel = 0
+con_tecla = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PuertaGastronomia" unique_id=1891239666]
+position = Vector2(-10, -1)
+shape = SubResource("RectangleShape2D_u6spt")
