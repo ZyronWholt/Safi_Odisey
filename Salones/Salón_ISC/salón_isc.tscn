@@ -478,4 +478,5 @@ stream = ExtResource("10_f6j61")
 volume_db = 4.269
 pitch_scale = 1.25
 autoplay = true
+bus = &"Musica"
 parameters/looping = true

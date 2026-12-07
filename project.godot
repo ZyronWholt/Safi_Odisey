@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 SupabaseManager="*uid://dl43v6u31e4st"
 EstadoJugador="*res://Estados_Jugador/estado_jugador.gd"
+Progreso="*res://UI/progreso.gd"
 GastroAssets="*uid://djmu4tfmoed0s"
 GastroGame="*uid://cd1kldtt5mlu6"
 GastroSfx="*uid://636c6llgykku"

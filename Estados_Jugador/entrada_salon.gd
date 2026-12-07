@@ -4,7 +4,11 @@ extends Node2D
 
 var player_inside := false
 
+func _enter_tree() -> void:
+	Progreso.escala_campus()
+
 func _ready() -> void:
+	Progreso.activar_perfil()
 	prompt.visible = false
 	$InteraccionSalon.body_entered.connect(_on_interaccion_salon_body_entered)
 	$InteraccionSalon.body_exited.connect(_on_interaccion_salon_body_exited)
@@ -12,6 +16,8 @@ func _ready() -> void:
 
 func _restore_map_position() -> void:
 	var map_position := EstadoJugador.consume_map_position()
+	if not map_position.is_finite():
+		map_position = Progreso.posicion_guardada
 	if not map_position.is_finite():
 		return
 

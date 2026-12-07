@@ -25,6 +25,7 @@
 [ext_resource type="Script" uid="uid://chypibftp8y76" path="res://Estados_Jugador/entrada_mecatronica.gd" id="23_mecatronica"]
 [ext_resource type="Script" uid="uid://qf4cp67ejxwx" path="res://Estados_Jugador/entrada_sistemas.gd" id="24_sistemas"]
 [ext_resource type="Script" uid="uid://bf0bd2awjbwo4" path="res://Estados_Jugador/entrada_biologia.gd" id="25_biologia"]
+[ext_resource type="PackedScene" path="res://UI/HUD.tscn" id="91_hud"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4ulww"]
 texture = ExtResource("2_ghiq2")
@@ -2307,7 +2308,10 @@ stream = ExtResource("20_2plxk")
 volume_db = 4.269
 pitch_scale = 1.25
 autoplay = true
+bus = &"Musica"
 parameters/looping = true
+
+[node name="HUD" parent="." instance=ExtResource("91_hud")]
 
 [node name="InteraccionSalon" type="Area2D" parent="." unique_id=2060000001]
 position = Vector2(396, 361)
@@ -2320,13 +2324,18 @@ shape = SubResource("RectangleShape2D_entrada_salon")
 [node name="CanvasLayer" type="CanvasLayer" parent="InteraccionSalon" unique_id=2060000003]
 
 [node name="Label" type="Label" parent="InteraccionSalon/CanvasLayer" unique_id=2060000004]
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 360.0
-offset_bottom = 88.0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -108.0
+offset_right = 250.0
+offset_bottom = -42.0
 theme_override_font_sizes/font_size = 24
 text = "E para ir a Ingeniería industrial
 R para ir a Ingeniería Civil"
+horizontal_alignment = 1
 
 [node name="PuertaGastronomia" type="Area2D" parent="." unique_id=1318610165]
 position = Vector2(3730, -3032)
