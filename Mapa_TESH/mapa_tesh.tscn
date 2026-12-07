@@ -2304,11 +2304,11 @@ theme_override_font_sizes/font_size = 24
 text = "E para entrar al salón"
 
 [node name="PuertaGastronomia" type="Area2D" parent="." unique_id=1318610165]
-position = Vector2(3735, -3026)
+position = Vector2(3730, -3032)
 script = ExtResource("22_c08r1")
 nivel = 0
 con_tecla = false
+metadata/_edit_group_ = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PuertaGastronomia" unique_id=1891239666]
-position = Vector2(-10, -1)
 shape = SubResource("RectangleShape2D_u6spt")
