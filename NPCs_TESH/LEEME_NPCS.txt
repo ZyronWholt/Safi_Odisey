@@ -1,0 +1,11 @@
+NPCs del TESH — SAFI Odyssey (Godot 4)
+
+27 perfiles, 108 PNG originales, escena del visitante y gestor autónomo.
+Aparición progresiva; máximo cuatro visitantes simultáneos por defecto.
+El gestor utiliza Capa_2_Pisos y Escaleras del campus. Los visitantes
+conservan colisiones con obstáculos, excepciones de colisión con el jugador
+y otros visitantes, y comentarios de proximidad.
+
+Integración: el parche agrega este directorio y el nodo NPCs_Aleatorios
+en Mapa_TESH/mapa_tesh.tscn. No cambia la geometría, la UI, los autoloads,
+el login, el jugador ni las misiones. Se debe probar en Godot antes del commit.

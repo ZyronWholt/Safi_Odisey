@@ -1,0 +1,326 @@
+[
+  {
+    "id": "BIO_Generico",
+    "grupo": "BIO",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/BIO_Generico_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/BIO_Generico_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/BIO_Generico_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/BIO_Generico_Lateral_2.png"
+    },
+    "comentario": "Voy de camino a la biblioteca del TESH."
+  },
+  {
+    "id": "BIO_Generico1",
+    "grupo": "BIO",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/BIO_Generico1_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/BIO_Generico1_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/BIO_Generico1_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/BIO_Generico1_Lateral_2.png"
+    },
+    "comentario": "Se me hace tarde para entrar a clase."
+  },
+  {
+    "id": "BIO_Generico3",
+    "grupo": "BIO",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/BIO_Generico3_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/BIO_Generico3_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/BIO_Generico3_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/BIO_Generico3_Lateral_2.png"
+    },
+    "comentario": "El laboratorio está por el siguiente pasillo."
+  },
+  {
+    "id": "GASTRO_Generico",
+    "grupo": "GASTRO",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/GASTRO_Generico_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/GASTRO_Generico_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/GASTRO_Generico_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/GASTRO_Generico_Lateral_2.png"
+    },
+    "comentario": "Hoy está tranquilo el campus."
+  },
+  {
+    "id": "GASTRO_1Generico",
+    "grupo": "GASTRO",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/GASTRO_1Generico_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/GASTRO_1Generico_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/GASTRO_1Generico_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/GASTRO_1Generico_Lateral_2.png"
+    },
+    "comentario": "La explanada está muy bonita por la mañana."
+  },
+  {
+    "id": "GASTRO_2Generico",
+    "grupo": "GASTRO",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/GASTRO_2Generico_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/GASTRO_2Generico_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/GASTRO_2Generico_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/GASTRO_2Generico_Lateral_2.png"
+    },
+    "comentario": "Tengo que entregar un trabajo en la escuela."
+  },
+  {
+    "id": "GASTRO_3Generico",
+    "grupo": "GASTRO",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/GASTRO_3Generico_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/GASTRO_3Generico_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/GASTRO_3Generico_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/GASTRO_3Generico_Lateral_2.png"
+    },
+    "comentario": "Voy por algo de comer a la cafetería."
+  },
+  {
+    "id": "ADMIN_Alumna",
+    "grupo": "ADMIN",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/ADMIN_Alumna_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/ADMIN_Alumna_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/ADMIN_Alumna_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/ADMIN_Alumna_Lateral_2.png"
+    },
+    "comentario": "¿Ya viste las canchas del tecnológico?"
+  },
+  {
+    "id": "ADMIN_Alumno",
+    "grupo": "ADMIN",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/ADMIN_Alumno_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/ADMIN_Alumno_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/ADMIN_Alumno_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/ADMIN_Alumno_Lateral_2.png"
+    },
+    "comentario": "Ahorita tengo una práctica en el laboratorio."
+  },
+  {
+    "id": "ADMIN_Profesor",
+    "grupo": "ADMIN",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/ADMIN_Profesor_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/ADMIN_Profesor_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/ADMIN_Profesor_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/ADMIN_Profesor_Lateral_2.png"
+    },
+    "comentario": "Todavía me falta terminar una tarea."
+  },
+  {
+    "id": "ADMIN_Profesora",
+    "grupo": "ADMIN",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/ADMIN_Profesora_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/ADMIN_Profesora_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/ADMIN_Profesora_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/ADMIN_Profesora_Lateral_2.png"
+    },
+    "comentario": "Estoy buscando mi salón."
+  },
+  {
+    "id": "IC_Alumna",
+    "grupo": "IC",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/IC_Alumna_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/IC_Alumna_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/IC_Alumna_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/IC_Alumna_Lateral_2.png"
+    },
+    "comentario": "Me gusta caminar por los jardines del TESH."
+  },
+  {
+    "id": "IC_Alumno",
+    "grupo": "IC",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/IC_Alumno_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/IC_Alumno_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/IC_Alumno_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/IC_Alumno_Lateral_2.png"
+    },
+    "comentario": "A ver si encuentro una computadora libre."
+  },
+  {
+    "id": "IC_Hombre",
+    "grupo": "IC",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/IC_Hombre_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/IC_Hombre_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/IC_Hombre_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/IC_Hombre_Lateral_2.png"
+    },
+    "comentario": "Hoy tenemos trabajo en equipo."
+  },
+  {
+    "id": "IC_Mujer",
+    "grupo": "IC",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/IC_Mujer_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/IC_Mujer_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/IC_Mujer_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/IC_Mujer_Lateral_2.png"
+    },
+    "comentario": "Tengo que ir a Servicios Escolares."
+  },
+  {
+    "id": "ID_Hombre",
+    "grupo": "ID",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/ID_Hombre_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/ID_Hombre_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/ID_Hombre_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/ID_Hombre_Lateral_2.png"
+    },
+    "comentario": "En la biblioteca puedo estudiar más tranquilo."
+  },
+  {
+    "id": "ID_Mujer",
+    "grupo": "ID",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/ID_Mujer_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/ID_Mujer_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/ID_Mujer_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/ID_Mujer_Lateral_2.png"
+    },
+    "comentario": "Cuidado con las escaleras de este edificio."
+  },
+  {
+    "id": "ID_Pelinegra",
+    "grupo": "ID",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/ID_Pelinegra_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/ID_Pelinegra_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/ID_Pelinegra_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/ID_Pelinegra_Lateral_2.png"
+    },
+    "comentario": "Voy a preguntar por mi horario."
+  },
+  {
+    "id": "ID_Industrial",
+    "grupo": "ID",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/ID_Industrial_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/ID_Industrial_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/ID_Industrial_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/ID_Industrial_Lateral_2.png"
+    },
+    "comentario": "El TESH tiene varias carreras interesantes."
+  },
+  {
+    "id": "IM_Generico",
+    "grupo": "IM",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/IM_Generico_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/IM_Generico_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/IM_Generico_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/IM_Generico_Lateral_2.png"
+    },
+    "comentario": "Voy a reunirme con mis compañeros."
+  },
+  {
+    "id": "IM_Alumna",
+    "grupo": "IM",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/IM_Alumna_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/IM_Alumna_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/IM_Alumna_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/IM_Alumna_Lateral_2.png"
+    },
+    "comentario": "Ya casi empieza la siguiente materia."
+  },
+  {
+    "id": "IM_Alumno",
+    "grupo": "IM",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/IM_Alumno_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/IM_Alumno_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/IM_Alumno_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/IM_Alumno_Lateral_2.png"
+    },
+    "comentario": "Hace buen clima para estar en el patio."
+  },
+  {
+    "id": "IM_Docente",
+    "grupo": "IM",
+    "especial": true,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/IM_Docente_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/IM_Docente_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/IM_Docente_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/IM_Docente_Lateral_2.png"
+    },
+    "comentario": "lo vamos a solucionar"
+  },
+  {
+    "id": "ISC_Alumna_ISC",
+    "grupo": "ISC",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/ISC_Alumna_ISC_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/ISC_Alumna_ISC_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/ISC_Alumna_ISC_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/ISC_Alumna_ISC_Lateral_2.png"
+    },
+    "comentario": "Tengo que pasar al edificio principal."
+  },
+  {
+    "id": "ISC_Alumno_ISC",
+    "grupo": "ISC",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/ISC_Alumno_ISC_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/ISC_Alumno_ISC_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/ISC_Alumno_ISC_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/ISC_Alumno_ISC_Lateral_2.png"
+    },
+    "comentario": "¿Sabes en cuál salón es la clase?"
+  },
+  {
+    "id": "ISC_Profesor_ISC",
+    "grupo": "ISC",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/ISC_Profesor_ISC_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/ISC_Profesor_ISC_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/ISC_Profesor_ISC_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/ISC_Profesor_ISC_Lateral_2.png"
+    },
+    "comentario": "Nos dejaron un proyecto para esta semana."
+  },
+  {
+    "id": "ISC_Profesor2_ISC",
+    "grupo": "ISC",
+    "especial": false,
+    "imagenes": {
+      "Frontal": "res://NPCs_TESH/sprites/ISC_Profesor2_ISC_Frontal.png",
+      "Espalda": "res://NPCs_TESH/sprites/ISC_Profesor2_ISC_Espalda.png",
+      "Lateral_1": "res://NPCs_TESH/sprites/ISC_Profesor2_ISC_Lateral_1.png",
+      "Lateral_2": "res://NPCs_TESH/sprites/ISC_Profesor2_ISC_Lateral_2.png"
+    },
+    "comentario": "Qué bien quedó el área de la escuela."
+  }
+]

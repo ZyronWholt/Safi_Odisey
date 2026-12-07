@@ -1,6 +1,7 @@
 [gd_scene format=4 uid="uid://nxsj1f16j8ox"]
 
 [ext_resource type="Script" uid="uid://n3dx5h757hxf" path="res://Estados_Jugador/entrada_salon.gd" id="1_ktlgr"]
+[ext_resource type="Script" path="res://NPCs_TESH/npc_manager.gd" id="90_npcs"]
 [ext_resource type="Texture2D" uid="uid://dvqo00of3lmqq" path="res://Tiles/Pisos/Pisos.png" id="2_ghiq2"]
 [ext_resource type="Texture2D" uid="uid://ctl2io7it2ngh" path="res://Tiles/Naturaleza/Complementos.png" id="3_c08r1"]
 [ext_resource type="Texture2D" uid="uid://d1rarqgi8knq7" path="res://Tiles/Edificios/Edificio_I.png" id="4_3ogx6"]
@@ -2373,3 +2374,6 @@ metadata/_edit_group_ = true
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteraccionBiologia" unique_id=2070000002]
 position = Vector2(244, 58.5)
 shape = SubResource("RectangleShape2D_biologia")
+
+[node name="NPCs_Aleatorios" type="Node2D" parent="."]
+script = ExtResource("90_npcs")
