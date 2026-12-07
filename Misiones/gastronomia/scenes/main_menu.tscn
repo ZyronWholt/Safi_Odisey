@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bn7oamsdle4u5" path="res://Misiones/gastronomia/scripts/ui/MainMenu.gd" id="1"]
+
+[node name="MainMenu" type="Control"]
+script = ExtResource("1")

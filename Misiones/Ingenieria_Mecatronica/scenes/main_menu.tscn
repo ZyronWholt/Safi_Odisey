@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cv3gh76oqk83i"]
+
+[ext_resource type="Script" uid="uid://ck0ysr6cwnskb" path="res://Misiones/Ingenieria_Mecatronica/scripts/ui/MainMenu.gd" id="1"]
+
+[node name="MainMenu" type="Control" unique_id=853776808]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1")

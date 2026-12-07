@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://sbnybf54b361"]
+
+[ext_resource type="Script" uid="uid://btnq5ucwwemfd" path="res://Misiones/Ingenieria_Mecatronica/scripts/levels/Level1_Quimica.gd" id="1"]
+
+[node name="Level1" type="Node2D" unique_id=28756408]
+script = ExtResource("1")

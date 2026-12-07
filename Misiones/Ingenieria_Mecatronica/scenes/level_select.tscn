@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://c1dikr7xaqvp4"]
+
+[ext_resource type="Script" uid="uid://dofb8oghn63rf" path="res://Misiones/Ingenieria_Mecatronica/scripts/ui/LevelSelect.gd" id="1"]
+
+[node name="LevelSelect" type="Control" unique_id=2117976456]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1")

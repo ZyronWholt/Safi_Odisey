@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://dgp1mwnvibjvq"]
+
+[ext_resource type="Script" uid="uid://hj3s28ttj1yk" path="res://Misiones/Ingenieria_Mecatronica/scripts/ui/Ending.gd" id="1"]
+
+[node name="Ending" type="Control" unique_id=410547586]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1")

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://chjt4k3dm4n7c" path="res://Misiones/gastronomia/scripts/ui/LevelSelect.gd" id="1"]
+
+[node name="LevelSelect" type="Control"]
+script = ExtResource("1")

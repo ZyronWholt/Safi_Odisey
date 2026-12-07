@@ -23,14 +23,29 @@ func _restore_map_position() -> void:
 	player.global_position = map_position
 
 func _unhandled_input(event: InputEvent) -> void:
-	if player_inside and event.is_action_pressed("Entrar"):
-		var player := get_node_or_null("Objetos_YSort/Jugador") as CharacterBody2D
-		if player == null:
-			push_error("No se encontró el jugador para guardar su posición antes de entrar al salón.")
-			return
+	if not player_inside:
+		return
 
-		EstadoJugador.save_map_position(player.global_position)
-		get_tree().change_scene_to_file("res://Salones/Salón_ISC/salón_isc.tscn")
+	if event.is_action_pressed("Entrar"):
+		_enter_mission("res://Misiones/Ingenieria_Industrial/scenes/main_menu.tscn")
+	elif (
+		event is InputEventKey
+		and event.pressed
+		and not event.echo
+		and event.physical_keycode == KEY_R
+	):
+		_enter_mission("res://Misiones/Ingenieria_Civil/scenes/main_menu.tscn")
+
+func _enter_mission(scene_path: String) -> void:
+	var player := get_node_or_null("Objetos_YSort/Jugador") as CharacterBody2D
+	if player == null:
+		push_error("No se encontró el jugador para guardar su posición antes de entrar a la misión.")
+		return
+
+	EstadoJugador.save_map_position(player.global_position)
+	var error := get_tree().change_scene_to_file(scene_path)
+	if error != OK:
+		push_error("No se pudo cargar la misión: " + scene_path + " (" + str(error) + ")")
 
 func _on_interaccion_salon_body_entered(body: Node2D) -> void:
 	if body.name == "Jugador":

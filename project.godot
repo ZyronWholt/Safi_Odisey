@@ -22,6 +22,18 @@ EstadoJugador="*res://Estados_Jugador/estado_jugador.gd"
 GastroAssets="*uid://djmu4tfmoed0s"
 GastroGame="*uid://cd1kldtt5mlu6"
 GastroSfx="*uid://636c6llgykku"
+Assets="*res://Misiones/Ingenieria_Industrial/scripts/autoload/Assets.gd"
+Game="*res://Misiones/Ingenieria_Industrial/scripts/autoload/Game.gd"
+Sfx="*res://Misiones/Ingenieria_Industrial/scripts/autoload/Sfx.gd"
+CivilAssets="*res://Misiones/Ingenieria_Civil/scripts/autoload/CivilAssets.gd"
+CivilGame="*res://Misiones/Ingenieria_Civil/scripts/autoload/CivilGame.gd"
+CivilSfx="*res://Misiones/Ingenieria_Civil/scripts/autoload/CivilSfx.gd"
+MecatronicaAssets="*res://Misiones/Ingenieria_Mecatronica/scripts/autoload/MecatronicaAssets.gd"
+MecatronicaGame="*res://Misiones/Ingenieria_Mecatronica/scripts/autoload/MecatronicaGame.gd"
+MecatronicaSfx="*res://Misiones/Ingenieria_Mecatronica/scripts/autoload/MecatronicaSfx.gd"
+SistemasAssets="*res://Misiones/Sistemas/scripts/autoload/Assets.gd"
+SistemasGame="*res://Misiones/Sistemas/scripts/autoload/Game.gd"
+SistemasSfx="*res://Misiones/Sistemas/scripts/autoload/Sfx.gd"
 
 [display]
 

@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://iytxxmxq6b25"]
+
+[ext_resource type="Script"  path="res://Misiones/Ingenieria_Civil/scripts/ui/MainMenu.gd" id="1_aqwdq"]
+
+[node name="MainMenu" type="Control" unique_id=693983528]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_aqwdq")

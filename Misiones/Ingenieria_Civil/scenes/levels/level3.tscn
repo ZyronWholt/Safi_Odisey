@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://gxx3u3hmruro"]
+
+[ext_resource type="Script" path="res://Misiones/Ingenieria_Civil/scripts/levels/Level3_Civil.gd" id="1_5ttve"]
+
+[node name="Level3" type="Node2D" unique_id=1913496847]
+script = ExtResource("1_5ttve")

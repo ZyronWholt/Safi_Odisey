@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://c55els6b1dx8u" path="res://Misiones/gastronomia/scripts/levels/Level3_CocinaMexicana.gd" id="1"]
+
+[node name="Level3" type="Node2D"]
+script = ExtResource("1")

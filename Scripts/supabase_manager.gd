@@ -421,7 +421,7 @@ func get_current_profile() -> void:
 		HTTPClient.METHOD_GET
 	)
 
-func _on_profile_received(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray, http: HTTPRequest) -> void:
+func _on_profile_received(_result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray, http: HTTPRequest) -> void:
 	http.queue_free()
 	
 	if response_code == 200:

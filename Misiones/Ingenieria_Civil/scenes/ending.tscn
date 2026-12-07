@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://c3wns47vwgdui"]
+
+[ext_resource type="Script" path="res://Misiones/Ingenieria_Civil/scripts/ui/Ending.gd" id="1_kacna"]
+
+[node name="Ending" type="Control" unique_id=1413036978]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_kacna")

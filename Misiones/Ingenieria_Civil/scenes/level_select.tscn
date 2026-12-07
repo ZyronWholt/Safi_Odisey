@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://dpro13mp1sucq"]
+
+[ext_resource type="Script" path="res://Misiones/Ingenieria_Civil/scripts/ui/LevelSelect.gd" id="1_jtjql"]
+
+[node name="LevelSelect" type="Control" unique_id=206387274]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_jtjql")
