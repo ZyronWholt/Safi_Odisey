@@ -34,6 +34,9 @@ MecatronicaSfx="*res://Misiones/Ingenieria_Mecatronica/scripts/autoload/Mecatron
 SistemasAssets="*res://Misiones/Sistemas/scripts/autoload/Assets.gd"
 SistemasGame="*res://Misiones/Sistemas/scripts/autoload/Game.gd"
 SistemasSfx="*res://Misiones/Sistemas/scripts/autoload/Sfx.gd"
+BiologiaAssets="*res://Misiones/Biologia/scripts/autoload/Assets.gd"
+BiologiaGame="*res://Misiones/Biologia/scripts/autoload/Game.gd"
+BiologiaSfx="*res://Misiones/Biologia/scripts/autoload/Sfx.gd"
 
 [display]
 

@@ -24,6 +24,7 @@
 [ext_resource type="Script" uid="uid://xt0kwek74uyb" path="res://Misiones/gastronomia/integracion/PuertaSalon.gd" id="22_c08r1"]
 [ext_resource type="Script" uid="uid://chypibftp8y76" path="res://Estados_Jugador/entrada_mecatronica.gd" id="23_mecatronica"]
 [ext_resource type="Script" uid="uid://qf4cp67ejxwx" path="res://Estados_Jugador/entrada_sistemas.gd" id="24_sistemas"]
+[ext_resource type="Script" uid="uid://bf0bd2awjbwo4" path="res://Estados_Jugador/entrada_biologia.gd" id="25_biologia"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4ulww"]
 texture = ExtResource("2_ghiq2")
@@ -2204,6 +2205,9 @@ size = Vector2(667, 143)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sistemas"]
 size = Vector2(85, 72)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_biologia"]
+size = Vector2(668, 197)
+
 [node name="Mapa_Tesh" type="Node2D" unique_id=2110517242]
 script = ExtResource("1_ktlgr")
 
@@ -2239,7 +2243,7 @@ y_sort_enabled = true
 
 [node name="Jugador" type="CharacterBody2D" parent="Objetos_YSort" unique_id=1404004909 groups=["player"]]
 y_sort_enabled = true
-position = Vector2(3993, 9)
+position = Vector2(-69, 463)
 script = ExtResource("15_ktlgr")
 metadata/_edit_group_ = true
 
@@ -2311,3 +2315,12 @@ metadata/_edit_group_ = true
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteraccionSistemas" unique_id=11096376]
 position = Vector2(-3.5, 4)
 shape = SubResource("RectangleShape2D_sistemas")
+
+[node name="InteraccionBiologia" type="Area2D" parent="." unique_id=2070000001]
+position = Vector2(2378, -30)
+script = ExtResource("25_biologia")
+metadata/_edit_group_ = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteraccionBiologia" unique_id=2070000002]
+position = Vector2(244, 58.5)
+shape = SubResource("RectangleShape2D_biologia")
