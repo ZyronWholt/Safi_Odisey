@@ -17,7 +17,6 @@ var texto_perfil: Label
 var texto_nivel: Label
 var xp: ProgressBar
 var texto_monedas: Label
-var texto_tiempo: Label
 var texto_objetivo: Label
 var texto_aviso: Label
 var modal_activo := ""
@@ -129,16 +128,14 @@ func _construir_hud() -> void:
 	xp.add_theme_stylebox_override("background",_estilo(Color("283c3d"),Color("283c3d"),0,true))
 	xp.add_theme_stylebox_override("fill",_estilo(Color("8dc29d"),Color("8dc29d"),0,true))
 	info.add_child(xp)
-	var saldo := _panel(hud_fijo,Vector4(1,0,1,0),Vector4(-188,8,-8,65),true)
+	var saldo := _panel(hud_fijo,Vector4(1,0,1,0),Vector4(-188,8,-8,48),true)
 	var saldo_col := _columna(saldo,3)
 	var arriba := HBoxContainer.new()
 	saldo_col.add_child(arriba)
-	texto_monedas = _label("0 Zafi Coins",14,ORO)
+	texto_monedas = _label("0 Créditos",14,ORO)
 	texto_monedas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	arriba.add_child(texto_monedas)
 	arriba.add_child(_boton_hud("ESC",func(): _abrir("pausa")))
-	texto_tiempo = _label("Tiempo 00:00",11,VERDE)
-	saldo_col.add_child(texto_tiempo)
 	var objetivo := _panel(hud_fijo,Vector4(1,0,1,0),Vector4(-188,71,-8,124),true)
 	var objetivo_col := _columna(objetivo,3)
 	texto_objetivo = _label("",11,CLARO)
@@ -236,7 +233,7 @@ func _abrir(tipo: String) -> void:
 		"perfil":
 			titulo_modal.text = "PERFIL DEL JUGADOR"
 			_texto(Progreso.nombre_jugador,24,ORO)
-			_texto("Nivel general %d · XP %d · Zafi Coins %d" % [Progreso.nivel_jugador(),Progreso.xp_total(),Progreso.monedas],18)
+			_texto("Nivel general %d · XP %d · Créditos %d" % [Progreso.nivel_jugador(),Progreso.xp_total(),Progreso.monedas],18)
 			_texto("Tiempo de juego: %s" % _tiempo(),16)
 			_texto("Progreso guardado en este equipo por cuenta. La autenticación de Supabase sigue siendo la original.",14,VERDE)
 			_accion("Guardar progreso local",_guardar)
@@ -302,8 +299,7 @@ func _actualizar() -> void:
 	texto_perfil.text = Progreso.nombre_jugador
 	texto_nivel.text = "Nivel %d · %d/100 XP" % [Progreso.nivel_jugador(),Progreso.xp_total()%100]
 	xp.value = Progreso.xp_total()%100
-	texto_monedas.text = "%d Zafi Coins" % Progreso.monedas
-	texto_tiempo.text = "Tiempo %s" % _tiempo()
+	texto_monedas.text = "%d Créditos" % Progreso.monedas
 	texto_objetivo.text = "Explora el campus"
 
 func _aviso(texto: String) -> void:
