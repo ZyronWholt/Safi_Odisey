@@ -1,15 +1,16 @@
 extends Control
 
 const UiKit = preload("res://Misiones/Ingenieria_Civil/scripts/core/UiKit.gd")
+const DESIGN_SIZE := Vector2(1280.0, 720.0)
 
 
 func _ready() -> void:
-	position = Vector2.ZERO
-	size = Vector2(960, 540)
+	UiKit.fit_design_canvas(self, DESIGN_SIZE)
 
 	var bg: TextureRect = TextureRect.new()
 	bg.texture = CivilAssets.tex("bg_menu")
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
 	add_child(UiKit.rect(Vector2.ZERO, Vector2(1280, 720), Color(0.04, 0.06, 0.12, 0.84)))

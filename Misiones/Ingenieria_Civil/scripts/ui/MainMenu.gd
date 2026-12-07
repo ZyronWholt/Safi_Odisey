@@ -17,8 +17,7 @@ var _first_btn: Button = null
 
 
 func _ready() -> void:
-	position = Vector2.ZERO
-	size = Vector2(960, 540)
+	UiKit.fit_design_canvas(self)
 
 	# FONDO
 	var bg_color: ColorRect = ColorRect.new()
@@ -91,14 +90,15 @@ func _ready() -> void:
 	var logo_path: String = "res://Misiones/Ingenieria_Civil/assets/sprites/logo.png"
 
 	if ResourceLoader.exists(logo_path):
-		var logo: TextureRect = TextureRect.new()
-		logo.texture = CivilAssets.tex("logo")
-		logo.position = Vector2(15, 12)
-		logo.size = Vector2(410, 100)
-		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		panel.add_child(logo)
+		var logo_texture: Texture2D = CivilAssets.tex("logo")
+
+		if logo_texture != null:
+			var logo: Sprite2D = Sprite2D.new()
+			var logo_size: Vector2 = Vector2(370, 77)
+			logo.texture = logo_texture
+			logo.position = Vector2(panel.size.x / 2.0, 12 + logo_size.y / 2.0)
+			logo.scale = logo_size / logo_texture.get_size()
+			panel.add_child(logo)
 
 	# DESCRIPCIÓN
 	var tag: Label = UiKit.label(

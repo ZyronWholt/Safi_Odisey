@@ -54,7 +54,6 @@ var steps_done: Array = []
 var conveyors: Array = []
 var _carry_origin = null
 
-var _previous_window_size: Vector2i = Vector2i.ZERO
 var _previous_viewport_size: Vector2i = Vector2i.ZERO
 var _previous_scale: Vector2 = Vector2.ONE
 
@@ -65,11 +64,9 @@ var _previous_scale: Vector2 = Vector2.ONE
 func _ready() -> void:
 	ui_locked = true
 
-	_previous_window_size = DisplayServer.window_get_size()
 	_previous_scale = scale
 
 	scale = Vector2.ONE
-	DisplayServer.window_set_size(Vector2i(960, 540))
 
 	_define()
 	lives = max_lives
@@ -114,9 +111,6 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if _previous_viewport_size != Vector2i.ZERO and is_instance_valid(get_viewport()):
 		get_viewport().size = _previous_viewport_size
-
-	if _previous_window_size != Vector2i.ZERO:
-		DisplayServer.window_set_size(_previous_window_size)
 
 	scale = _previous_scale
 

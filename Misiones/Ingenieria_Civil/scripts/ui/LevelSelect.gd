@@ -8,8 +8,7 @@ const SCREEN_H := 540
 
 
 func _ready() -> void:
-	position = Vector2.ZERO
-	size = Vector2(SCREEN_W, SCREEN_H)
+	UiKit.fit_design_canvas(self)
 
 	# FONDO
 	var bg := TextureRect.new()

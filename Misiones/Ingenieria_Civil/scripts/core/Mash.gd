@@ -18,8 +18,7 @@ var _pct: Label = null
 
 
 func _ready() -> void:
-	position = Vector2.ZERO
-	size = Vector2(1280, 720)
+	UiKit.fit_design_canvas(self, Vector2(1280, 720))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_armed_at = Time.get_ticks_msec() + 250
 	add_child(UiKit.rect(Vector2.ZERO, Vector2(1280, 720), Color(0, 0, 0, 0.72)))

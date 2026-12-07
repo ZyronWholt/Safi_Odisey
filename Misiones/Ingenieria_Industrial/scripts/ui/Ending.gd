@@ -2,14 +2,22 @@ extends Control
 
 
 const UiKit = preload("res://Misiones/Ingenieria_Industrial/scripts/core/UiKit.gd")
+const DESIGN_SIZE := Vector2(1280.0, 720.0)
 
 
 func _ready() -> void:
-	position = Vector2.ZERO
-	size = Vector2(1280, 720)
+	var viewport_size: Vector2 = get_viewport_rect().size
+	var scale_factor: float = minf(
+		viewport_size.x / DESIGN_SIZE.x,
+		viewport_size.y / DESIGN_SIZE.y
+	)
+	size = DESIGN_SIZE
+	scale = Vector2.ONE * scale_factor
+	position = (viewport_size - DESIGN_SIZE * scale_factor) / 2.0
 	var bg: TextureRect = TextureRect.new()
 	bg.texture = Assets.tex("bg_menu")
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	add_child(UiKit.rect(Vector2.ZERO, Vector2(1280, 720), Color(0.04, 0.06, 0.12, 0.84)))
 	var title: Label = UiKit.outlined(UiKit.label("¡FELICIDADES, INGENIERO!", 56, UiKit.C_ACCENT), 10)

@@ -52,14 +52,6 @@ func _configure_screen() -> void:
 	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 
-	# Tamaño físico de la ventana.
-	window.mode = Window.MODE_WINDOWED
-	window.size = Vector2i(SCREEN_WIDTH, SCREEN_HEIGHT)
-
-	# Centrar la ventana.
-	var screen_size: Vector2i = DisplayServer.screen_get_size()
-	window.position = (screen_size - window.size) / 2
-
 
 # ============================================================
 # DATOS QUE DEFINE CADA NIVEL

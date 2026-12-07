@@ -154,10 +154,6 @@ func _construir_hud() -> void:
 	mini.custom_minimum_size = Vector2(136,72)
 	mini.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mapa_col.add_child(mini)
-	var pie := _panel(hud_fijo,Vector4(0,1,0,1),Vector4(8,-34,348,-8),true)
-	var pie_l := _label("WASD · E · J · M · TAB · ESC · H: Ocultar UI",11,TURQUESA)
-	pie_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pie.add_child(pie_l)
 	texto_aviso = _label("",14,AMBAR)
 	interfaz.add_child(texto_aviso)
 	texto_aviso.set_anchors_preset(Control.PRESET_CENTER_TOP)

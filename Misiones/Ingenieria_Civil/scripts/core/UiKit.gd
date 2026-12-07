@@ -8,6 +8,18 @@ const C_BAD: Color = Color(1.0, 0.42, 0.38)
 const C_INFO: Color = Color(0.5, 0.82, 1.0)
 const C_PANEL: Color = Color(0.06, 0.09, 0.17, 0.97)
 const C_BORDER: Color = Color(0.36, 0.7, 1.0)
+const DESIGN_SIZE: Vector2 = Vector2(960.0, 540.0)
+
+
+static func fit_design_canvas(control: Control, design_size: Vector2 = DESIGN_SIZE) -> void:
+	var viewport_size: Vector2 = control.get_viewport_rect().size
+	var scale_factor: float = minf(
+		viewport_size.x / design_size.x,
+		viewport_size.y / design_size.y
+	)
+	control.position = (viewport_size - design_size * scale_factor) / 2.0
+	control.size = design_size
+	control.scale = Vector2.ONE * scale_factor
 
 
 static func label(text: String, size: int = 18, color: Color = Color(0.91, 0.95, 1.0)) -> Label:
