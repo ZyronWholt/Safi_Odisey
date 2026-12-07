@@ -1,15 +1,12 @@
 extends Node
-## Progreso local del campus, separado por cuenta. Sin misiones integradas.
+## Progreso temporal del campus. Solo vive durante la sesión actual.
 
-var guardado := "user://safi_campus_invitado.json"
 var perfil_activo := ""
 var nombre_jugador := "SAFI"
-var posicion_guardada := Vector2.INF
 var segundos_totales: float = 0.0
 var volumen_musica: float = 1.0
 var monedas: int = 0
 var experiencia: int = 0
-var error_guardado: String = ""
 
 func _ready() -> void:
 	var indice := AudioServer.get_bus_index("Musica")
@@ -30,7 +27,6 @@ func activar_perfil() -> void:
 	if perfil_activo == perfil:
 		return
 	perfil_activo = perfil
-	guardado = "user://safi_campus_%s.json" % perfil
 	var meta: Variant = usuario.get("user_metadata", {})
 	if not meta is Dictionary:
 		meta = {}
@@ -39,9 +35,6 @@ func activar_perfil() -> void:
 	monedas = 0
 	experiencia = 0
 	segundos_totales = 0.0
-	posicion_guardada = Vector2.INF
-	error_guardado = ""
-	cargar()
 
 func _al_salir() -> void:
 	perfil_activo = ""
@@ -68,49 +61,8 @@ func escala_campus() -> void:
 	get_tree().root.content_scale_size = Vector2i(960,540)
 	get_tree().root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 
-func guardar_campus(posicion: Vector2) -> bool:
-	posicion_guardada = posicion
-	return guardar()
-
 func xp_total() -> int:
 	return experiencia
 
 func nivel_jugador() -> int:
 	return 1 + int(xp_total()/100.0)
-
-
-func cargar() -> void:
-	if not FileAccess.file_exists(guardado):
-		return
-	var contenido: Variant = JSON.parse_string(FileAccess.get_file_as_string(guardado))
-	if not contenido is Dictionary:
-		error_guardado = "No se pudo leer el progreso anterior. Se conserva el archivo para recuperarlo."
-		return
-	monedas = maxi(0, int(contenido.get("monedas", 0)))
-	experiencia = maxi(0, int(contenido.get("xp", 0)))
-	segundos_totales = maxf(0.0, float(contenido.get("segundos",0.0)))
-	var posicion: Variant = contenido.get("posicion", [])
-	if posicion is Array and posicion.size() == 2:
-		posicion_guardada = Vector2(float(posicion[0]),float(posicion[1]))
-
-func guardar() -> bool:
-	var temporal: String = guardado + ".tmp"
-	var archivo: FileAccess = FileAccess.open(temporal, FileAccess.WRITE)
-	if archivo == null:
-		error_guardado = "No fue posible guardar el progreso en este equipo."
-		push_warning(error_guardado)
-		return false
-	archivo.store_string(JSON.stringify({"version":1, "monedas":monedas, "xp":experiencia, "segundos":segundos_totales, "posicion":[posicion_guardada.x,posicion_guardada.y] if posicion_guardada.is_finite() else []}, "\t"))
-	archivo.flush()
-	var escritura: Error = archivo.get_error()
-	archivo.close()
-	if escritura != OK:
-		error_guardado = "No fue posible terminar de guardar el progreso."
-		return false
-	var cambio: Error = DirAccess.rename_absolute(ProjectSettings.globalize_path(temporal), ProjectSettings.globalize_path(guardado))
-	if cambio != OK:
-		error_guardado = "No fue posible actualizar el archivo de progreso."
-		push_warning(error_guardado)
-		return false
-	error_guardado = ""
-	return true

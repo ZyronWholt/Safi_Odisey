@@ -2,7 +2,6 @@ extends Node
 
 
 const UiKit = preload("res://Misiones/Sistemas/scripts/core/UiKit.gd")
-const SAVE_PATH: String = "user://progreso_sistemas.cfg"
 const MENU_SCENE: String = "res://Misiones/Sistemas/scenes/main_menu.tscn"
 const SELECT_SCENE: String = "res://Misiones/Sistemas/scenes/level_select.tscn"
 const ENDING_SCENE: String = "res://Misiones/Sistemas/scenes/ending.tscn"
@@ -38,7 +37,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
 	_build_fade()
-	load_progress()
 
 
 # ------------------------------------------------------------------ entrada
@@ -116,7 +114,6 @@ func complete_level(index: int, star_count: int, score: int) -> void:
 	unlocked = maxi(unlocked, mini(index + 1, LEVELS.size()))
 	stars[index] = maxi(int(stars.get(index, 0)), star_count)
 	best_scores[index] = maxi(int(best_scores.get(index, 0)), score)
-	save_progress()
 
 
 func total_stars() -> int:
@@ -139,32 +136,9 @@ func has_progress() -> bool:
 
 func unlock_all() -> void:
 	unlocked = LEVELS.size()
-	save_progress()
 
 
 func reset_progress() -> void:
 	unlocked = 1
 	stars = {}
 	best_scores = {}
-	save_progress()
-
-
-func save_progress() -> void:
-	var cfg: ConfigFile = ConfigFile.new()
-	cfg.set_value("progreso", "unlocked", unlocked)
-	cfg.set_value("progreso", "stars", stars)
-	cfg.set_value("progreso", "scores", best_scores)
-	cfg.save(SAVE_PATH)
-
-
-func load_progress() -> void:
-	var cfg: ConfigFile = ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
-		return
-	unlocked = clampi(int(cfg.get_value("progreso", "unlocked", 1)), 1, LEVELS.size())
-	var s: Variant = cfg.get_value("progreso", "stars", {})
-	if s is Dictionary:
-		stars = s
-	var b: Variant = cfg.get_value("progreso", "scores", {})
-	if b is Dictionary:
-		best_scores = b

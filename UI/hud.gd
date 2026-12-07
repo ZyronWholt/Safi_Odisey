@@ -2,11 +2,11 @@ extends CanvasLayer
 ## HUD del campus. No modifica autenticación, base remota ni la geometría del mapa.
 const MINIMAPA = preload("res://UI/minimapa.gd")
 const RETRATO = preload("res://Jugadores/SIST_SAFI/SISTSAFI_Frontal-Sheet.png")
-const FONDO := Color("152c2ef2")
-const BORDE := Color("9eae83")
-const ORO := Color("efc86e")
-const CLARO := Color("fff3d7")
-const VERDE := Color("a4d9b3")
+const FONDO := Color("102538f2")
+const BORDE := Color("6bbdb3")
+const AMBAR := Color("f2b66d")
+const CLARO := Color("edf4f2")
+const TURQUESA := Color("91d8c6")
 var jugador: CharacterBody2D
 var interfaz: Control
 var hud_fijo: Control
@@ -37,8 +37,6 @@ func _ready() -> void:
 	_construir_hud()
 	_construir_modal()
 	_actualizar()
-	if not Progreso.error_guardado.is_empty():
-		_aviso(Progreso.error_guardado)
 
 func _estilo(color: Color, borde: Color = BORDE, ancho: int = 2, compacto: bool = false) -> StyleBoxFlat:
 	var st := StyleBoxFlat.new()
@@ -67,10 +65,10 @@ func _boton(texto: String, accion: Callable, compacto: bool = false) -> Button:
 	b.custom_minimum_size.y = 24 if compacto else 32
 	b.add_theme_font_size_override("font_size",12 if compacto else 14)
 	b.add_theme_color_override("font_color",CLARO)
-	b.add_theme_stylebox_override("normal",_estilo(Color("294b47"),BORDE,1,compacto))
-	b.add_theme_stylebox_override("hover",_estilo(Color("426854"),ORO,2,compacto))
-	b.add_theme_stylebox_override("pressed",_estilo(Color("183f3a"),ORO,2,compacto))
-	b.add_theme_stylebox_override("disabled",_estilo(Color("263333"),Color("556361"),1,compacto))
+	b.add_theme_stylebox_override("normal",_estilo(Color("1d4052"),BORDE,1,compacto))
+	b.add_theme_stylebox_override("hover",_estilo(Color("2c5e70"),AMBAR,2,compacto))
+	b.add_theme_stylebox_override("pressed",_estilo(Color("142f40"),AMBAR,2,compacto))
+	b.add_theme_stylebox_override("disabled",_estilo(Color("263c48"),Color("526a74"),1,compacto))
 	b.pressed.connect(accion)
 	return b
 
@@ -119,20 +117,20 @@ func _construir_hud() -> void:
 	texto_perfil = _label("SAFI",14,CLARO)
 	texto_perfil.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	info.add_child(texto_perfil)
-	texto_nivel = _label("Nivel 1",11,VERDE)
+	texto_nivel = _label("Nivel 1",11,TURQUESA)
 	info.add_child(texto_nivel)
 	xp = ProgressBar.new()
 	xp.max_value = 100
 	xp.show_percentage = false
 	xp.custom_minimum_size.y = 7
-	xp.add_theme_stylebox_override("background",_estilo(Color("283c3d"),Color("283c3d"),0,true))
-	xp.add_theme_stylebox_override("fill",_estilo(Color("8dc29d"),Color("8dc29d"),0,true))
+	xp.add_theme_stylebox_override("background",_estilo(Color("203c4a"),Color("203c4a"),0,true))
+	xp.add_theme_stylebox_override("fill",_estilo(Color("63c9ad"),Color("63c9ad"),0,true))
 	info.add_child(xp)
 	var saldo := _panel(hud_fijo,Vector4(1,0,1,0),Vector4(-188,8,-8,48),true)
 	var saldo_col := _columna(saldo,3)
 	var arriba := HBoxContainer.new()
 	saldo_col.add_child(arriba)
-	texto_monedas = _label("0 Créditos",14,ORO)
+	texto_monedas = _label("0 Créditos",14,AMBAR)
 	texto_monedas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	arriba.add_child(texto_monedas)
 	arriba.add_child(_boton_hud("ESC",func(): _abrir("pausa")))
@@ -146,7 +144,7 @@ func _construir_hud() -> void:
 	var mapa_col := _columna(mapa,3)
 	var mapa_titulo := HBoxContainer.new()
 	mapa_col.add_child(mapa_titulo)
-	var l := _label("CAMPUS",11,ORO)
+	var l := _label("CAMPUS",11,AMBAR)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mapa_titulo.add_child(l)
 	mapa_titulo.add_child(_boton_hud("M",func(): _abrir("mapa")))
@@ -157,10 +155,10 @@ func _construir_hud() -> void:
 	mini.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mapa_col.add_child(mini)
 	var pie := _panel(hud_fijo,Vector4(0,1,0,1),Vector4(8,-34,348,-8),true)
-	var pie_l := _label("WASD · E · J · M · I · TAB · ESC · H: Ocultar UI",11,VERDE)
+	var pie_l := _label("WASD · E · J · M · TAB · ESC · H: Ocultar UI",11,TURQUESA)
 	pie_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pie.add_child(pie_l)
-	texto_aviso = _label("",14,ORO)
+	texto_aviso = _label("",14,AMBAR)
 	interfaz.add_child(texto_aviso)
 	texto_aviso.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	texto_aviso.offset_left = -230
@@ -168,21 +166,21 @@ func _construir_hud() -> void:
 	texto_aviso.offset_top = 16
 	texto_aviso.offset_bottom = 46
 	texto_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	texto_aviso.add_theme_stylebox_override("normal",_estilo(FONDO,ORO,1,true))
+	texto_aviso.add_theme_stylebox_override("normal",_estilo(FONDO,AMBAR,1,true))
 	texto_aviso.hide()
 
 func _construir_modal() -> void:
 	overlay = ColorRect.new()
 	interfaz.add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.color = Color("081819d9")
+	overlay.color = Color("061622e8")
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	var panel := _panel(overlay,Vector4(0.5,0.5,0.5,0.5),Vector4(-345,-235,345,235))
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	var v := _columna(panel,9)
 	var fila := HBoxContainer.new()
 	v.add_child(fila)
-	titulo_modal = _label("",23,ORO)
+	titulo_modal = _label("",23,AMBAR)
 	titulo_modal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fila.add_child(titulo_modal)
 	fila.add_child(_boton("Cerrar [ESC]",_cerrar))
@@ -220,30 +218,23 @@ func _abrir(tipo: String) -> void:
 			_accion("Continuar partida",_cerrar)
 			_accion("Misiones y niveles",func(): _abrir("misiones"))
 			_accion("Perfil y progreso",func(): _abrir("perfil"))
-			_accion("Inventario de medallas",func(): _abrir("inventario"))
 			_accion("Mapa del TESH",func(): _abrir("mapa"))
 			_accion("Configuración de música",func(): _abrir("audio"))
-			_accion("Guardar progreso local",_guardar)
 			_accion("Cerrar sesión",func(): _abrir("salir"))
-			_texto("Controles: WASD mover · E interactuar · J misiones · M mapa · I medallas · TAB perfil · H mostrar/ocultar HUD.",13,VERDE)
+			_texto("Controles: WASD mover · E interactuar · J misiones · M mapa · TAB perfil · H mostrar/ocultar HUD.",13,TURQUESA)
 		"misiones":
 			titulo_modal.text = "MISIONES"
-			_texto("Consulta las actividades en los edificios del campus.",18,ORO)
-			_texto("Acércate a las entradas de cada carrera para iniciar sus actividades.",16,VERDE)
+			_texto("Consulta las actividades en los edificios del campus.",18,AMBAR)
+			_texto("Acércate a las entradas de cada carrera para iniciar sus actividades.",16,TURQUESA)
 		"perfil":
 			titulo_modal.text = "PERFIL DEL JUGADOR"
-			_texto(Progreso.nombre_jugador,24,ORO)
+			_texto(Progreso.nombre_jugador,24,AMBAR)
 			_texto("Nivel general %d · XP %d · Créditos %d" % [Progreso.nivel_jugador(),Progreso.xp_total(),Progreso.monedas],18)
 			_texto("Tiempo de juego: %s" % _tiempo(),16)
-			_texto("Progreso guardado en este equipo por cuenta. La autenticación de Supabase sigue siendo la original.",14,VERDE)
-			_accion("Guardar progreso local",_guardar)
-		"inventario":
-			titulo_modal.text = "INVENTARIO  /  MEDALLAS"
-			_texto("Sin medallas todavía",18,ORO)
-			_texto("Aquí aparecerán las recompensas obtenidas cuando se incorporen actividades.",14,VERDE)
+			_texto("El progreso de esta partida solo se conserva durante la sesión.",14,TURQUESA)
 		"mapa":
 			titulo_modal.text = "MAPA DEL TESH"
-			_texto("Verde claro: tu posición en el campus",14,VERDE)
+			_texto("Turquesa: tu posición en el campus",14,TURQUESA)
 			var plano := Control.new()
 			plano.set_script(MINIMAPA)
 			plano.set("jugador",jugador)
@@ -251,7 +242,7 @@ func _abrir(tipo: String) -> void:
 			contenido.add_child(plano)
 		"audio":
 			titulo_modal.text = "CONFIGURACIÓN"
-			_texto("Música del campus y salones",18,ORO)
+			_texto("Música del campus y salones",18,AMBAR)
 			var slider := HSlider.new()
 			slider.min_value = 0
 			slider.max_value = 1
@@ -259,7 +250,7 @@ func _abrir(tipo: String) -> void:
 			slider.value = Progreso.volumen_musica
 			slider.custom_minimum_size.y = 40
 			contenido.add_child(slider)
-			var porcentaje := _label("%d %%" % roundi(slider.value*100),16,VERDE)
+			var porcentaje := _label("%d %%" % roundi(slider.value*100),16,TURQUESA)
 			contenido.add_child(porcentaje)
 			slider.value_changed.connect(func(valor: float):
 				Progreso.aplicar_volumen(valor)
@@ -267,7 +258,7 @@ func _abrir(tipo: String) -> void:
 			_texto("Se conserva la música original y su configuración de reproducción. El volumen elegido queda guardado en este equipo.",15)
 		"salir":
 			titulo_modal.text = "CERRAR SESIÓN"
-			_texto("Se guardará tu progreso local y regresarás al inicio de sesión.",18)
+			_texto("Cerrarás sesión y regresarás al inicio.",18)
 			_accion("Confirmar salida",_salir)
 			_accion("Cancelar",func(): _abrir("pausa"))
 
@@ -276,16 +267,7 @@ func _cerrar() -> void:
 	overlay.hide()
 	get_tree().paused = false
 
-func _guardar() -> void:
-	var ok: bool = Progreso.guardar_campus(jugador.global_position)
-	_cerrar()
-	_aviso("Progreso guardado en este equipo." if ok else Progreso.error_guardado)
-
 func _salir() -> void:
-	if not Progreso.guardar_campus(jugador.global_position):
-		_cerrar()
-		_aviso(Progreso.error_guardado)
-		return
 	SupabaseManager.logout()
 	get_tree().paused = false
 	Progreso.escala_campus()
@@ -322,7 +304,6 @@ func _input(event: InputEvent) -> void:
 		else: _cerrar()
 	elif codigo == KEY_J: _abrir("misiones")
 	elif codigo == KEY_M: _abrir("mapa")
-	elif codigo == KEY_I: _abrir("inventario")
 	elif codigo == KEY_TAB: _abrir("perfil")
 	elif codigo == KEY_H and modal_activo.is_empty():
 		hud_fijo.visible = not hud_fijo.visible

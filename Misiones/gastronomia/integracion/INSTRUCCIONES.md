@@ -47,7 +47,7 @@ En el `_ready()` del script de esa escena pega lo que está en `EjemploMundo.gd`
 - `GastroGame.take_last_result()` → `{nivel, completada, estrellas, puntos}` para tu sistema de misiones.
 - `GastroGame.is_level_completed(n)` → saber en cualquier momento si ya pasó ese semestre.
 
-El progreso se guarda solo en `user://progreso_cocina.cfg`.
+El progreso se conserva solo durante la sesión actual.
 
 ## Abrir la misión desde otro lado (NPC, menú, etc.)
 ```gdscript

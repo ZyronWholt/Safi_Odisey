@@ -240,7 +240,6 @@ func _on_enter() -> void:
 		_name_edit.grab_focus()
 		return
 	GastroGame.chef_name = n
-	GastroGame.save_progress()
 	GastroSfx.play("ok")
 	GastroGame.go_select()
 

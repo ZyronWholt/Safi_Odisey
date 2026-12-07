@@ -38,7 +38,7 @@ scripts/levels/              Level1..Level5 (heredan de LevelBase)
 scripts/ui/                  MainMenu (registro), LevelSelect (mapa de la cocina), Ending
 tools/generate_assets.py     regenera todos los gráficos (requiere Pillow y numpy)
 ```
-El progreso (semestres desbloqueados, estrellas y nombre del chef) se guarda en `user://progreso_cocina.cfg`.
+El progreso (semestres desbloqueados, estrellas y nombre del chef) se conserva solo durante la sesión actual.
 En el mapa hay un botón "Modo prueba" para desbloquear todos los semestres.
 
 ## Agregar un semestre

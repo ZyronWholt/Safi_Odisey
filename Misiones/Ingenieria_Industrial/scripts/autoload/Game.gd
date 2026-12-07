@@ -1,5 +1,4 @@
 extends Node
-const SAVE_PATH: String = "user://progreso_ingenieria_industrial.cfg"
 const MENU_SCENE: String = "res://Misiones/Ingenieria_Industrial/scenes/main_menu.tscn"
 const SELECT_SCENE: String = "res://Misiones/Ingenieria_Industrial/scenes/level_select.tscn"
 const ENDING_SCENE: String = "res://Misiones/Ingenieria_Industrial/scenes/ending.tscn"
@@ -16,7 +15,7 @@ var _fade: ColorRect = null
 var _busy: bool = false
 func _ready() -> void:
  process_mode = Node.PROCESS_MODE_ALWAYS
- _setup_input(); _build_fade(); load_progress()
+ _setup_input(); _build_fade()
 func _setup_input() -> void:
  _add_action("move_left", [KEY_A, KEY_LEFT]); _add_action("move_right", [KEY_D, KEY_RIGHT]); _add_action("move_up", [KEY_W, KEY_UP]); _add_action("move_down", [KEY_S, KEY_DOWN]); _add_action("interact", [KEY_E, KEY_SPACE]); _add_action("drop", [KEY_Q]); _add_action("pause", [KEY_ESCAPE, KEY_P])
 func _add_action(action: String, keys: Array) -> void:
@@ -40,7 +39,7 @@ func next_level() -> void:
 func go_menu() -> void: goto(MENU_SCENE)
 func go_select() -> void: goto(SELECT_SCENE)
 func complete_level(index: int, star_count: int, score: int) -> void:
- unlocked = maxi(unlocked,mini(index+1,LEVELS.size())); stars[index] = maxi(int(stars.get(index,0)),star_count); best_scores[index] = maxi(int(best_scores.get(index,0)),score); save_progress()
+ unlocked = maxi(unlocked,mini(index+1,LEVELS.size())); stars[index] = maxi(int(stars.get(index,0)),star_count); best_scores[index] = maxi(int(best_scores.get(index,0)),score)
 func total_stars() -> int:
  var n=0
  for k in stars: n += int(stars[k])
@@ -50,12 +49,4 @@ func total_score() -> int:
  for k in best_scores: n += int(best_scores[k])
  return n
 func has_progress() -> bool: return unlocked > 1 or not stars.is_empty()
-func reset_progress() -> void: unlocked=1; stars={}; best_scores={}; save_progress()
-func save_progress() -> void:
- var cfg=ConfigFile.new(); cfg.set_value("progreso","unlocked",unlocked); cfg.set_value("progreso","stars",stars); cfg.set_value("progreso","scores",best_scores); cfg.save(SAVE_PATH)
-func load_progress() -> void:
- var cfg=ConfigFile.new()
- if cfg.load(SAVE_PATH) != OK: return
- unlocked=clampi(int(cfg.get_value("progreso","unlocked",1)),1,LEVELS.size())
- var s=cfg.get_value("progreso","stars",{}); if s is Dictionary: stars=s
- var b=cfg.get_value("progreso","scores",{}); if b is Dictionary: best_scores=b
+func reset_progress() -> void: unlocked=1; stars={}; best_scores={}

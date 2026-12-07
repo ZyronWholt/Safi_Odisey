@@ -2,7 +2,6 @@
 extends Node
 
 
-const SAVE_PATH: String = "user://progreso_ingenieria_civil.cfg"
 const MENU_SCENE: String = "res://Misiones/Ingenieria_Civil/scenes/main_menu.tscn"
 const SELECT_SCENE: String = "res://Misiones/Ingenieria_Civil/scenes/level_select.tscn"
 const ENDING_SCENE: String = "res://Misiones/Ingenieria_Civil/scenes/ending.tscn"
@@ -59,7 +58,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
 	_build_fade()
-	load_progress()
 
 
 # ------------------------------------------------------------------
@@ -145,8 +143,7 @@ func goto(path: String) -> void:
 # ------------------------------------------------------------------
 
 func unlock_all() -> void:
-	# Activa únicamente el desbloqueo temporal.
-	# No modifica el progreso guardado.
+	# El desbloqueo solo dura mientras corre esta sesión.
 	test_mode_active = true
 
 
@@ -212,9 +209,6 @@ func complete_level(index: int, star_count: int, score: int) -> void:
 		score
 	)
 
-	save_progress()
-
-
 func total_stars() -> int:
 	var n: int = 0
 
@@ -243,74 +237,3 @@ func reset_progress() -> void:
 	best_scores.clear()
 
 	disable_test_mode()
-
-	save_progress()
-
-
-# ------------------------------------------------------------------
-# GUARDAR
-# ------------------------------------------------------------------
-
-func save_progress() -> void:
-	var cfg: ConfigFile = ConfigFile.new()
-
-	cfg.set_value("progreso", "unlocked", unlocked)
-	cfg.set_value("progreso", "stars", stars)
-	cfg.set_value("progreso", "scores", best_scores)
-
-	var error: Error = cfg.save(SAVE_PATH)
-
-	if error != OK:
-		push_error("Civil Quest: no se pudo guardar el progreso.")
-
-
-# ------------------------------------------------------------------
-# CARGAR
-# ------------------------------------------------------------------
-
-func load_progress() -> void:
-	var cfg: ConfigFile = ConfigFile.new()
-
-	if cfg.load(SAVE_PATH) != OK:
-		unlocked = 1
-		test_mode_active = false
-		return
-
-	var s: Variant = cfg.get_value("progreso", "stars", {})
-	var b: Variant = cfg.get_value("progreso", "scores", {})
-
-	stars.clear()
-	best_scores.clear()
-
-	if s is Dictionary:
-		for i in range(1, LEVELS.size() + 1):
-			if s.has(i) or s.has(str(i)):
-				stars[i] = clampi(
-					int(s.get(i, s.get(str(i), 0))),
-					0,
-					3
-				)
-
-	if b is Dictionary:
-		for i in range(1, LEVELS.size() + 1):
-			if b.has(i) or b.has(str(i)):
-				best_scores[i] = maxi(
-					0,
-					int(b.get(i, b.get(str(i), 0)))
-				)
-
-	# Recuperar desbloqueos a partir de las misiones
-	# que tienen estrellas registradas.
-	unlocked = 1
-
-	for i in range(1, LEVELS.size()):
-		if stars.has(i):
-			unlocked = mini(i + 1, LEVELS.size())
-		else:
-			break
-
-	test_mode_active = false
-
-	# Corregir el antiguo desbloqueo permanente
-	# que pudo haber dejado el modo prueba.
-	save_progress()

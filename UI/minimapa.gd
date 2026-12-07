@@ -19,9 +19,9 @@ func _draw() -> void:
 	var escala: float = minf(size.x/float(PLANO.get_width()),size.y/float(PLANO.get_height()))
 	var dimensiones := PLANO.get_size()*escala
 	var area := Rect2((size-dimensiones)*0.5,dimensiones)
-	draw_rect(Rect2(Vector2.ZERO,size),Color("102f32"))
+	draw_rect(Rect2(Vector2.ZERO,size),Color("18374a"))
 	draw_texture_rect(PLANO,area,false)
 	if is_instance_valid(jugador):
 		var pos := _posicion(jugador.global_position,area)
-		draw_circle(pos,5.5,Color("173132"))
-		draw_circle(pos,3.6,Color("a3ffde"))
+		draw_circle(pos,5.5,Color("102538"))
+		draw_circle(pos,3.6,Color("74dfc2"))

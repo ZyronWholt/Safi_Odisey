@@ -17,8 +17,6 @@ func _ready() -> void:
 func _restore_map_position() -> void:
 	var map_position := EstadoJugador.consume_map_position()
 	if not map_position.is_finite():
-		map_position = Progreso.posicion_guardada
-	if not map_position.is_finite():
 		return
 
 	var player := get_node_or_null("Objetos_YSort/Jugador") as CharacterBody2D
