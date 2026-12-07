@@ -17,7 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-SupabaseManager="*uid://dl43v6u31e4st"
+SupabaseManager="*res://Scripts/supabase_manager.gd"
 EstadoJugador="*res://Estados_Jugador/estado_jugador.gd"
 Progreso="*res://UI/progreso.gd"
 GastroAssets="*uid://djmu4tfmoed0s"
