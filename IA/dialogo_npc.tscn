@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://cuui51gbikk6n"]
+
+[ext_resource type="Script" uid="uid://catibbesbx16m" path="res://IA/dialogo_npc.gd" id="1_fbu6v"]
+
+[node name="DialogoNpc" type="Control" unique_id=1732316725]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_fbu6v")
+
+[node name="Panel" type="Panel" parent="." unique_id=1382842520]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel" unique_id=735031462]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="NombreNPC" type="Label" parent="Panel/VBoxContainer" unique_id=982470958]
+layout_mode = 2
+
+[node name="EspecialidadNPC" type="Label" parent="Panel/VBoxContainer" unique_id=700795175]
+layout_mode = 2
+
+[node name="Conversacion" type="RichTextLabel" parent="Panel/VBoxContainer" unique_id=158312284]
+layout_mode = 2
+
+[node name="Pregunta" type="LineEdit" parent="Panel/VBoxContainer" unique_id=10937845]
+layout_mode = 2
+
+[node name="Enviar" type="Button" parent="Panel/VBoxContainer" unique_id=2130130879]
+layout_mode = 2
+text = "Enviar pregunta"

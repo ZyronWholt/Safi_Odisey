@@ -1,6 +1,7 @@
 extends Node2D
 
 # Control autónomo de NPCs en el mapa TESH, sin tocar Zafi, puertas ni interiores.
+
 const ESCENA_NPC: PackedScene = preload("res://NPCs_TESH/npc_visitante.tscn")
 const ARCHIVO_NPCS: String = "res://NPCs_TESH/catalogo_npc.json"
 
@@ -67,6 +68,8 @@ func _physics_process(delta: float) -> void:
 	for npc in activos:
 		if is_instance_valid(npc):
 			npc.call("mostrar_globo", npc == mas_proximo)
+			# NUEVO: habilita la interacción con el NPC más cercano.
+			npc.call("establecer_interaccion", npc == mas_proximo)
 
 func crear_npc_aleatorio() -> void:
 	var libres: Array = []
