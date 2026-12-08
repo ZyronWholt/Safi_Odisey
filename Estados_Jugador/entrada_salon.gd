@@ -1,17 +1,29 @@
 extends Node2D
 
-@onready var prompt: Label = $InteraccionSalon/CanvasLayer/Label
+const IndicadorEntrada = preload("res://Estados_Jugador/indicador_entrada.gd")
 
 var player_inside := false
+var _indicador: IndicadorEntrada
 
 func _enter_tree() -> void:
 	Progreso.escala_campus()
 
 func _ready() -> void:
 	Progreso.activar_perfil()
-	prompt.visible = false
-	$InteraccionSalon.body_entered.connect(_on_interaccion_salon_body_entered)
-	$InteraccionSalon.body_exited.connect(_on_interaccion_salon_body_exited)
+	var zona: Area2D = $InteraccionSalon
+	var colision: CollisionShape2D = zona.get_node_or_null("CollisionShape2D")
+	_indicador = IndicadorEntrada.new()
+
+	if colision != null:
+		_indicador.position = colision.position
+
+	zona.add_child(_indicador)
+	_indicador.configurar(
+		"INGENIERÍA INDUSTRIAL\nINGENIERÍA CIVIL",
+		"[ E ] Entrar a Ingeniería Industrial\n[ R ] Entrar a Ingeniería Civil"
+	)
+	zona.body_entered.connect(_on_interaccion_salon_body_entered)
+	zona.body_exited.connect(_on_interaccion_salon_body_exited)
 	_restore_map_position()
 
 func _restore_map_position() -> void:
@@ -54,9 +66,9 @@ func _enter_mission(scene_path: String) -> void:
 func _on_interaccion_salon_body_entered(body: Node2D) -> void:
 	if body.name == "Jugador":
 		player_inside = true
-		prompt.visible = true
+		_indicador.set_cercano(true)
 
 func _on_interaccion_salon_body_exited(body: Node2D) -> void:
 	if body.name == "Jugador":
 		player_inside = false
-		prompt.visible = false
+		_indicador.set_cercano(false)

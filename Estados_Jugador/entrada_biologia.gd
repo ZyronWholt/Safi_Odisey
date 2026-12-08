@@ -1,27 +1,24 @@
 extends Area2D
 
 const MISSION_SCENE := "res://Misiones/Biologia/scenes/main_menu.tscn"
+const IndicadorEntrada = preload("res://Estados_Jugador/indicador_entrada.gd")
 
 var _player: Node2D = null
-var _prompt: Label
+var _indicador: IndicadorEntrada
 
 
 func _ready() -> void:
 	monitoring = true
+	_indicador = IndicadorEntrada.new()
+	var zona: CollisionShape2D = get_node_or_null("CollisionShape2D")
+
+	if zona != null:
+		_indicador.position = zona.position
+
+	add_child(_indicador)
+	_indicador.configurar("Biología", "[ E ] Entrar a Biología")
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
-
-	var canvas := CanvasLayer.new()
-	add_child(canvas)
-
-	_prompt = Label.new()
-	_prompt.text = "E para ir a Biología"
-	_prompt.position = Vector2(24, 24)
-	_prompt.size = Vector2(500, 40)
-	_prompt.add_theme_font_size_override("font_size", 24)
-	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_prompt.visible = false
-	canvas.add_child(_prompt)
 
 
 func _on_body_entered(body: Node2D) -> void:
@@ -29,13 +26,13 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 
 	_player = body
-	_prompt.visible = true
+	_indicador.set_cercano(true)
 
 
 func _on_body_exited(body: Node2D) -> void:
 	if body == _player:
 		_player = null
-		_prompt.visible = false
+		_indicador.set_cercano(false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -44,7 +41,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	get_viewport().set_input_as_handled()
 	EstadoJugador.save_map_position(_player.global_position)
-	_prompt.visible = false
+	_indicador.set_cercano(false)
 
 	var error: Error = get_tree().change_scene_to_file(MISSION_SCENE)
 	if error != OK:

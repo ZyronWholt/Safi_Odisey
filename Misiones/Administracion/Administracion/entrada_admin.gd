@@ -1,5 +1,7 @@
 extends Area2D
 ## Entrada por proximidad, sin cambiar las colisiones ni la geometría del campus.
+const IndicadorEntrada = preload("res://Estados_Jugador/indicador_entrada.gd")
+
 @export_enum("administracion", "cafeteria") var zona: String = "administracion"
 @export var titulo: String = "Administración"
 const ORO := Color("efc86e")
@@ -7,11 +9,15 @@ var dentro := false
 var entrando := false
 var jugador: CharacterBody2D
 var aviso: PanelContainer
+var indicador: IndicadorEntrada
 
 func _ready() -> void:
 	jugador = get_parent().get_node_or_null("Objetos_YSort/Jugador") as CharacterBody2D
 	body_entered.connect(_entrada)
 	body_exited.connect(_salida)
+	indicador = IndicadorEntrada.new()
+	add_child(indicador)
+	indicador.configurar(titulo)
 	var capa := CanvasLayer.new()
 	capa.layer = 19
 	add_child(capa)
@@ -43,13 +49,13 @@ func _entrada(cuerpo: Node2D) -> void:
 	if cuerpo != jugador: return
 	dentro = true
 	aviso.show()
-	queue_redraw()
+	indicador.set_cercano(true)
 
 func _salida(cuerpo: Node2D) -> void:
 	if cuerpo != jugador: return
 	dentro = false
 	aviso.hide()
-	queue_redraw()
+	indicador.set_cercano(false)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if dentro and not entrando and is_instance_valid(jugador) and event.is_action_pressed("Entrar") and not event.is_echo():
@@ -58,10 +64,3 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not ProgresoAdmin.abrir_zona(zona, jugador.global_position):
 			entrando = false
 
-func _draw() -> void:
-	var marco := Rect2(-86, -35, 172, 24)
-	draw_rect(marco, Color("102e2b"))
-	draw_rect(marco, ORO, false, 1.5)
-	draw_string(ThemeDB.fallback_font, Vector2(-82,-18), titulo.to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 164, 14, Color("fff3d7"))
-	draw_arc(Vector2.ZERO, 15, 0, TAU, 32, ORO if dentro else Color("efc86e99"), 2.0, true)
-	draw_circle(Vector2.ZERO, 3.0, ORO)
