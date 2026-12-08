@@ -17,6 +17,11 @@ var _fx: Control = null
 
 
 func _ready() -> void:
+	var perfil: Dictionary = await Progreso.activar_perfil()
+	if not bool(perfil.get("ok", false)):
+		SupabaseManager.report_progress_error("No se pudo cargar el perfil del chef: " + str(perfil.get("error", "Error desconocido.")))
+		return
+	GastroGame.chef_name = Progreso.nombre_jugador
 	position = Vector2.ZERO
 	size = Vector2(1280, 720)
 	var bg: TextureRect = TextureRect.new()
@@ -239,6 +244,11 @@ func _on_enter() -> void:
 		_msg.text = "Escribe tu nombre de chef para registrarte."
 		_name_edit.grab_focus()
 		return
+	var response: Dictionary = await SupabaseManager.update_display_name(n)
+	if not bool(response.get("ok", false)):
+		_msg.text = "No se pudo guardar el nombre en Supabase."
+		SupabaseManager.report_progress_error("No se pudo guardar el nombre del chef: " + str(response.get("error", "Error desconocido.")))
+		return
 	GastroGame.chef_name = n
 	GastroSfx.play("ok")
 	GastroGame.go_select()
@@ -256,7 +266,9 @@ func _cancel_reset() -> void:
 
 
 func _do_reset() -> void:
-	GastroGame.reset_progress()
+	var reiniciado: bool = await GastroGame.reset_progress()
+	if not reiniciado:
+		return
 	GastroSfx.play("click")
 	get_tree().reload_current_scene()
 

@@ -308,7 +308,9 @@ func _cancel_reset() -> void:
 
 
 func _do_reset() -> void:
-	Game.reset_progress()
+	var reiniciado: bool = await Game.reset_progress()
+	if not reiniciado:
+		return
 	Sfx.play("click")
 	get_tree().reload_current_scene()
 

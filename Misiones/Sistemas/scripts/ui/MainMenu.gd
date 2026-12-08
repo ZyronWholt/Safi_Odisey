@@ -170,7 +170,9 @@ func _cancel_reset() -> void:
 
 
 func _do_reset() -> void:
-	SistemasGame.reset_progress()
+	var reiniciado: bool = await SistemasGame.reset_progress()
+	if not reiniciado:
+		return
 	SistemasSfx.play("click")
 	get_tree().reload_current_scene()
 

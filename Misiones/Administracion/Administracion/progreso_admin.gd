@@ -1,8 +1,13 @@
 extends Node
-## Estado de las misiones de Administración durante la sesión actual.
-## Puntuación y estrellas de Administración; solo en memoria durante la sesión.
-## No se acreditan recompensas al HUD ni se guardan datos persistentes.
+const MisionProgress = preload("res://Scripts/mision_progress.gd")
+## Cache de sesión para el progreso de Administración, sincronizado con Supabase.
+## Los puntos del primer intento de cada nivel se acreditan como créditos en Supabase.
 const MISIONES := ["cafeteria", "cuentas", "presupuesto"]
+const CODIGOS_SUPABASE := {
+	"cafeteria":"admin_cafeteria",
+	"cuentas":"admin_cuentas",
+	"presupuesto":"admin_presupuesto"
+}
 const PUNTOS_MAXIMOS := [100, 150, 200]
 const CAFE := [
 	{"nombre":"Primer turno", "meta_ventas":5, "meta_limpieza":3, "max_clientes":3, "spawn_min":6.0, "spawn_max":8.0, "caja_inicial":180, "inventario":{"agua":2,"sandwich":1,"jugo":1,"galletas":1}},
@@ -49,11 +54,34 @@ func _resetear() -> void:
 		niveles[mision] = {}
 		seleccionados[mision] = 1
 
-func activar_perfil() -> void:
+func activar_perfil() -> bool:
 	if sesion_activa:
-		return
+		return true
 	_resetear()
+	var response: Dictionary = await SupabaseManager.get_player_mission_progress()
+	if not bool(response.get("ok", false)):
+		SupabaseManager.report_progress_error("Administración: no se pudo cargar el progreso: " + str(response.get("error", "Error desconocido.")))
+		return false
+	var todos: Dictionary = response.get("data", {})
+	for mision in MISIONES:
+		var codigo: String = CODIGOS_SUPABASE[mision]
+		var registros: Dictionary = todos.get(codigo, {})
+		for numero in range(1, 4):
+			var registro: Variant = registros.get(str(numero))
+			if not registro is Dictionary:
+				continue
+			var errores_mejores: Variant = registro.get("errores")
+			var tiempo_mejor: Variant = registro.get("tiempo")
+			niveles[mision][str(numero)] = {
+				"estrellas":int(registro.get("estrellas", 0)),
+				"puntos":int(registro.get("puntos", 0)),
+				"errores":-1 if errores_mejores == null else int(errores_mejores),
+				"tiempo":0.0 if tiempo_mejor == null else float(tiempo_mejor)
+			}
+		completadas[mision] = niveles[mision].has("3")
+		seleccionados[mision] = nivel_desbloqueado(mision)
 	sesion_activa = true
+	return true
 
 func escala_mision() -> void:
 	get_tree().root.content_scale_size = Vector2i(1152,648)
@@ -68,7 +96,8 @@ func _cambiar_escena(ruta: String) -> bool:
 	return true
 
 func abrir_zona(nombre: String, posicion: Vector2) -> bool:
-	activar_perfil()
+	if not await activar_perfil():
+		return false
 	if nombre != "cafeteria" and nombre != "administracion":
 		return false
 	zona = nombre
@@ -155,6 +184,25 @@ func registrar_nivel(mision: String, numero: int, errores: int, tiempo: float = 
 	var estrellas: int = 3 if fallos == 0 else (2 if fallos <= 2 else 1)
 	var primera: bool = not niveles[mision].has(str(numero))
 	var puntuacion: int = roundi(float(puntos_maximos(numero)) * (0.4 + 0.2 * estrellas))
+	var response: Dictionary = await MisionProgress.guardar(
+		str(CODIGOS_SUPABASE[mision]),
+		numero,
+		estrellas,
+		puntuacion,
+		fallos,
+		maxi(0, int(tiempo))
+	)
+	if not bool(response.get("ok", false)):
+		SupabaseManager.report_progress_error("Administración: no se pudo guardar el resultado: " + str(response.get("error", "Error desconocido.")))
+		return {
+			"primera_vez":primera,
+			"puntos":puntuacion,
+			"mejor_puntuacion":int(niveles[mision].get(str(numero), {}).get("puntos", 0)),
+			"estrellas":estrellas,
+			"valido":true,
+			"guardado":false,
+			"error":str(response.get("error", "Error desconocido."))
+		}
 	var anterior: Dictionary = niveles[mision].get(str(numero), {})
 	var mejor_puntuacion: int = maxi(puntuacion, int(anterior.get("puntos", 0)))
 	var mejor_errores: int = fallos
@@ -172,4 +220,4 @@ func registrar_nivel(mision: String, numero: int, errores: int, tiempo: float = 
 	}
 	completadas[mision] = niveles[mision].has("3")
 	seleccionados[mision] = numero
-	return {"primera_vez":primera, "puntos":puntuacion, "mejor_puntuacion":mejor_puntuacion, "estrellas":estrellas, "valido":true}
+	return {"primera_vez":primera, "puntos":puntuacion, "mejor_puntuacion":mejor_puntuacion, "estrellas":estrellas, "valido":true, "guardado":true}

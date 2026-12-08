@@ -9,7 +9,11 @@ func _enter_tree() -> void:
 	Progreso.escala_campus()
 
 func _ready() -> void:
-	Progreso.activar_perfil()
+	var perfil: Dictionary = await Progreso.activar_perfil()
+	if not bool(perfil.get("ok", false)):
+		SupabaseManager.report_progress_error(
+			"No se pudo cargar el estado del jugador: " + str(perfil.get("error", "Error desconocido."))
+		)
 	var zona: Area2D = $InteraccionSalon
 	var colision: CollisionShape2D = zona.get_node_or_null("CollisionShape2D")
 	_indicador = IndicadorEntrada.new()

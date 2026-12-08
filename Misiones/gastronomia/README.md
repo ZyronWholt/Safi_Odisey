@@ -38,8 +38,7 @@ scripts/levels/              Level1..Level5 (heredan de LevelBase)
 scripts/ui/                  MainMenu (registro), LevelSelect (mapa de la cocina), Ending
 tools/generate_assets.py     regenera todos los gráficos (requiere Pillow y numpy)
 ```
-El progreso (semestres desbloqueados, estrellas y nombre del chef) se conserva solo durante la sesión actual.
-En el mapa hay un botón "Modo prueba" para desbloquear todos los semestres.
+El progreso (semestres desbloqueados, estrellas y puntos) se carga y guarda en Supabase para el UID autenticado; el nombre del chef se guarda en `profiles.display_name`. Los datos en memoria son solo caché de interfaz y no se escriben en disco. El botón "Modo prueba" desbloquea semestres únicamente durante esa sesión.
 
 ## Agregar un semestre
 1. Crea `scripts/levels/Level6_X.gd` con `extends "res://scripts/core/LevelBase.gd"` y sobrescribe

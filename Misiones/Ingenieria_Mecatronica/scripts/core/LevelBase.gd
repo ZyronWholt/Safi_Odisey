@@ -968,10 +968,12 @@ func complete_mission() -> void:
 	if mistakes <= 1 and lives_lost == 0:
 		st = 3
 
-	MecatronicaGame.complete_level(
+	await MecatronicaGame.complete_level(
 		level_index,
 		st,
-		total
+		total,
+		mistakes,
+		int(elapsed)
 	)
 
 	await get_tree().create_timer(0.8).timeout

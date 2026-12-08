@@ -44,10 +44,10 @@ Si desmarcas `con_tecla`, la misión inicia en cuanto el jugador toca la puerta.
 Al ganar ("Continuar") o al salir ("Salir de la misión") se vuelve a la misma escena de tu juego.
 En el `_ready()` del script de esa escena pega lo que está en `EjemploMundo.gd`:
 - `GastroGame.take_return_position()` → para que el jugador reaparezca frente a la puerta.
-- `GastroGame.take_last_result()` → `{nivel, completada, estrellas, puntos}` para tu sistema de misiones.
+- `GastroGame.take_last_result()` → `{nivel, completada, estrellas, puntos}` como resumen del resultado que también queda registrado en Supabase.
 - `GastroGame.is_level_completed(n)` → saber en cualquier momento si ya pasó ese semestre.
 
-El progreso se conserva solo durante la sesión actual.
+El progreso se carga y guarda en Supabase para el UID autenticado; el estado en memoria es solo una caché temporal. Para habilitar la integración, aplica las migraciones necesarias y despliega `supabase/functions/mission-progress` y `supabase/functions/delete-account` con `supabase functions deploy mission-progress` y `supabase functions deploy delete-account`. La función de eliminación autentica al usuario y borra solo su propia cuenta.
 
 ## Abrir la misión desde otro lado (NPC, menú, etc.)
 ```gdscript

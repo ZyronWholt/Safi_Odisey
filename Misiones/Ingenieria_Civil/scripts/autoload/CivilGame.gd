@@ -1,10 +1,12 @@
 
 extends Node
+const MisionProgress = preload("res://Scripts/mision_progress.gd")
 
 
 const MENU_SCENE: String = "res://Misiones/Ingenieria_Civil/scenes/main_menu.tscn"
 const SELECT_SCENE: String = "res://Misiones/Ingenieria_Civil/scenes/level_select.tscn"
 const ENDING_SCENE: String = "res://Misiones/Ingenieria_Civil/scenes/ending.tscn"
+const MISSION_CODE := "ingenieria_civil"
 
 const SCREEN_SIZE: Vector2 = Vector2(960, 540)
 
@@ -46,6 +48,7 @@ var unlocked: int = 1
 var stars: Dictionary = {}
 var best_scores: Dictionary = {}
 var current_level: int = 1
+var _progress_loaded := false
 
 # Estado temporal del modo prueba.
 var test_mode_active: bool = false
@@ -58,6 +61,16 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
 	_build_fade()
+	SupabaseManager.logged_out.connect(_on_logged_out)
+
+
+func _on_logged_out() -> void:
+	_progress_loaded = false
+	unlocked = 1
+	stars.clear()
+	best_scores.clear()
+	current_level = 1
+	disable_test_mode()
 
 
 # ------------------------------------------------------------------
@@ -105,6 +118,10 @@ func goto(path: String) -> void:
 		return
 
 	_busy = true
+	if not _progress_loaded:
+		if not await _load_progress():
+			_busy = false
+			return
 	get_tree().paused = false
 
 	if not ResourceLoader.exists(path):
@@ -189,9 +206,25 @@ func go_select() -> void:
 # PROGRESO
 # ------------------------------------------------------------------
 
-func complete_level(index: int, star_count: int, score: int) -> void:
+func _load_progress() -> bool:
+	var response: Dictionary = await MisionProgress.cargar(MISSION_CODE, LEVELS.size())
+	if not bool(response.get("ok", false)):
+		SupabaseManager.report_progress_error("Ingeniería Civil: no se pudo cargar el progreso: " + str(response.get("error", "Error desconocido.")))
+		return false
+	unlocked = int(response.get("nivel_desbloqueado", 1))
+	stars = response.get("estrellas", {})
+	best_scores = response.get("puntuaciones", {})
+	_progress_loaded = true
+	return true
+
+func complete_level(index: int, star_count: int, score: int, errors: int = -1, duration_seconds: int = -1) -> bool:
 	if index < 1 or index > LEVELS.size():
-		return
+		return false
+	var response: Dictionary = await MisionProgress.guardar(MISSION_CODE, index, star_count, score, errors, duration_seconds)
+	if not bool(response.get("ok", false)):
+		_progress_loaded = false
+		SupabaseManager.report_progress_error("Ingeniería Civil: no se pudo guardar el resultado: " + str(response.get("error", "Error desconocido.")))
+		return false
 
 	unlocked = maxi(
 		unlocked,
@@ -208,6 +241,7 @@ func complete_level(index: int, star_count: int, score: int) -> void:
 		int(best_scores.get(index, 0)),
 		score
 	)
+	return true
 
 func total_stars() -> int:
 	var n: int = 0
@@ -231,9 +265,15 @@ func has_progress() -> bool:
 	return unlocked > 1 or not stars.is_empty()
 
 
-func reset_progress() -> void:
+func reset_progress() -> bool:
+	var response: Dictionary = await MisionProgress.reiniciar(MISSION_CODE)
+	if not bool(response.get("ok", false)):
+		SupabaseManager.report_progress_error("Ingeniería Civil: no se pudo reiniciar el progreso: " + str(response.get("error", "Error desconocido.")))
+		return false
 	unlocked = 1
 	stars.clear()
 	best_scores.clear()
+	_progress_loaded = true
 
 	disable_test_mode()
+	return true

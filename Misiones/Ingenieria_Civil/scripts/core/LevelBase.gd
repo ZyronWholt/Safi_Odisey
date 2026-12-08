@@ -759,7 +759,7 @@ func complete_mission() -> void:
 	if mistakes <= 1 and lives_lost == 0:
 		st = 3
 
-	CivilGame.complete_level(level_index, st, total)
+	await CivilGame.complete_level(level_index, st, total, mistakes, int(elapsed))
 
 	await get_tree().create_timer(0.8).timeout
 

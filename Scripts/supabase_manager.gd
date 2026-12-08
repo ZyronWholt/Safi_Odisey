@@ -17,6 +17,9 @@ var access_token: String = ""
 var refresh_token: String = ""
 var current_user: Dictionary = {}
 var is_logged_in: bool = false
+var _mission_progress_cache: Dictionary = {}
+var _mission_progress_cache_user_id := ""
+var _mission_progress_cache_valid := false
 
 # ============================================
 # SEÑALES (para que otras escenas escuchen)
@@ -29,6 +32,7 @@ signal register_succeeded(user_data: Dictionary)
 signal register_failed(error_message: String)
 signal google_registration_succeeded(user_data: Dictionary)
 signal logged_out
+signal player_progress_changed
 
 var _google_oauth_server: TCPServer
 var _google_oauth_peer: StreamPeerTCP
@@ -401,6 +405,7 @@ func logout() -> void:
 	refresh_token = ""
 	current_user = {}
 	is_logged_in = false
+	_clear_mission_progress_cache()
 	
 	var config := ConfigFile.new()
 	config.clear()
@@ -431,11 +436,224 @@ func _on_profile_received(_result: int, response_code: int, _headers: PackedStri
 	else:
 		print("Error al cargar perfil: ", response_code)
 
+func get_player_dashboard() -> Dictionary:
+	var user_id := str(current_user.get("id", ""))
+	if user_id.is_empty() or not is_logged_in:
+		return {"ok":false, "error":"Se requiere una sesión autenticada para cargar el perfil."}
+	var url := SUPABASE_URL + "/rest/v1/player_dashboard?select=user_id,username,display_name,avatar_url,experience,level,coins,total_stars,current_map,position_x,position_y,total_playtime_seconds&user_id=eq." + user_id.uri_encode()
+	var response: Dictionary = await _request_json(url, HTTPClient.METHOD_GET)
+	if not bool(response.get("ok", false)):
+		return response
+	var rows: Variant = response.get("data")
+	if not rows is Array or rows.is_empty() or not rows[0] is Dictionary:
+		return {"ok":false, "error":"Supabase no devolvió el perfil del jugador."}
+	return {"ok":true, "data":rows[0]}
+
+func update_display_name(display_name: String) -> Dictionary:
+	var user_id := str(current_user.get("id", ""))
+	var nombre := display_name.strip_edges()
+	if user_id.is_empty() or not is_logged_in:
+		return {"ok":false, "error":"Se requiere una sesión autenticada para actualizar el perfil."}
+	if nombre.is_empty() or nombre.length() > 32:
+		return {"ok":false, "error":"El nombre visible debe tener entre 1 y 32 caracteres."}
+	var url := SUPABASE_URL + "/rest/v1/profiles?id=eq." + user_id.uri_encode()
+	var response: Dictionary = await _request_json(
+		url,
+		HTTPClient.METHOD_PATCH,
+		{"display_name":nombre}
+	)
+	if bool(response.get("ok", false)):
+		player_progress_changed.emit()
+	return response
+
+func delete_account() -> Dictionary:
+	if not is_logged_in or str(current_user.get("id", "")).is_empty():
+		return {"ok":false, "error":"Se requiere una sesión autenticada para eliminar la cuenta."}
+	return await _request_json(
+		SUPABASE_URL + "/functions/v1/delete-account",
+		HTTPClient.METHOD_POST,
+		{}
+	)
+
+func update_player_state(map_code: String, position: Vector2) -> Dictionary:
+	if not is_logged_in or str(current_user.get("id", "")).is_empty():
+		return {"ok":false, "error":"Se requiere una sesión autenticada para guardar la posición."}
+	if map_code != "mapa_01" or not position.is_finite():
+		return {"ok":false, "error":"El mapa o la posición del jugador no son válidos."}
+	return await _request_json(
+		SUPABASE_URL + "/functions/v1/mission-progress",
+		HTTPClient.METHOD_POST,
+		{
+			"action":"save_state",
+			"map_code":map_code,
+			"position_x":position.x,
+			"position_y":position.y
+		}
+	)
+
+func record_playtime_heartbeat() -> Dictionary:
+	if not is_logged_in or str(current_user.get("id", "")).is_empty():
+		return {"ok":false, "error":"Se requiere una sesión autenticada para registrar el tiempo de juego."}
+	return await _request_json(
+		SUPABASE_URL + "/functions/v1/mission-progress",
+		HTTPClient.METHOD_POST,
+		{"action":"heartbeat"}
+	)
+
+func get_player_mission_progress() -> Dictionary:
+	var user_id := str(current_user.get("id", ""))
+	if user_id.is_empty() or not is_logged_in:
+		return {"ok":false, "error":"Se requiere una sesión autenticada para cargar las misiones."}
+	if _mission_progress_cache_user_id == user_id and _mission_progress_cache_valid:
+		return {"ok":true, "data":_mission_progress_cache.duplicate(true)}
+	var url := SUPABASE_URL + "/rest/v1/player_mission_best?select=mission_code,level_number,best_stars,best_points,best_errors,best_duration_seconds,attempts&user_id=eq." + user_id.uri_encode()
+	var response: Dictionary = await _request_json(url, HTTPClient.METHOD_GET)
+	if not bool(response.get("ok", false)):
+		return response
+	var rows: Variant = response.get("data")
+	if not rows is Array:
+		return {"ok":false, "error":"Supabase devolvió el progreso de misiones en un formato inválido."}
+	var progreso: Dictionary = {}
+	for fila: Variant in rows:
+		if not fila is Dictionary:
+			return {"ok":false, "error":"Supabase devolvió un resultado de misión inválido."}
+		var codigo := str(fila.get("mission_code", ""))
+		var nivel := int(fila.get("level_number", 0))
+		if codigo.is_empty() or nivel < 1:
+			return {"ok":false, "error":"Un resultado de misión no contiene su código o nivel."}
+		if not progreso.has(codigo):
+			progreso[codigo] = {}
+		progreso[codigo][str(nivel)] = {
+			"estrellas":int(fila.get("best_stars", 0)),
+			"puntos":int(fila.get("best_points", 0)),
+			"errores":fila.get("best_errors"),
+			"tiempo":fila.get("best_duration_seconds"),
+			"intentos":int(fila.get("attempts", 0))
+		}
+	_mission_progress_cache = progreso
+	_mission_progress_cache_user_id = user_id
+	_mission_progress_cache_valid = true
+	return {"ok":true, "data":progreso.duplicate(true)}
+
+func save_mission_result(mission_code: String, level_number: int, stars: int, points: int, errors: int = -1, duration_seconds: int = -1) -> Dictionary:
+	var error_value: Variant = null
+	var duration_value: Variant = null
+	if errors >= 0:
+		error_value = errors
+	if duration_seconds >= 0:
+		duration_value = duration_seconds
+	var payload := {
+		"action":"record",
+		"mission_code":mission_code,
+		"level_number":level_number,
+		"stars":stars,
+		"points":points,
+		"errors":error_value,
+		"duration_seconds":duration_value
+	}
+	var response: Dictionary = await _request_json(
+		SUPABASE_URL + "/functions/v1/mission-progress",
+		HTTPClient.METHOD_POST,
+		payload
+	)
+	_clear_mission_progress_cache()
+	if bool(response.get("ok", false)):
+		player_progress_changed.emit()
+	return response
+
+func reset_mission_progress(mission_code: String) -> Dictionary:
+	var response: Dictionary = await _request_json(
+		SUPABASE_URL + "/functions/v1/mission-progress",
+		HTTPClient.METHOD_POST,
+		{"action":"reset", "mission_code":mission_code}
+	)
+	_clear_mission_progress_cache()
+	if bool(response.get("ok", false)):
+		player_progress_changed.emit()
+	return response
+
+func report_progress_error(message: String) -> void:
+	push_error(message)
+	var escena := get_tree().current_scene
+	if escena == null:
+		return
+	var dialogo := AcceptDialog.new()
+	dialogo.title = "Error de sincronización"
+	dialogo.dialog_text = message
+	dialogo.process_mode = Node.PROCESS_MODE_ALWAYS
+	escena.add_child(dialogo)
+	dialogo.confirmed.connect(dialogo.queue_free)
+	dialogo.close_requested.connect(dialogo.queue_free)
+	dialogo.popup_centered()
+
+func _request_json(url: String, method: int, payload: Variant = null) -> Dictionary:
+	if not is_logged_in or access_token.is_empty():
+		return {"ok":false, "error":"La sesión de Supabase no está activa."}
+	var response: Dictionary = await _request_json_once(url, method, payload)
+	if int(response.get("status", 0)) != 401 or refresh_token.is_empty():
+		return response
+	var refreshed: Dictionary = await _refresh_auth_session()
+	if not bool(refreshed.get("ok", false)):
+		return refreshed
+	return await _request_json_once(url, method, payload)
+
+func _request_json_once(url: String, method: int, payload: Variant) -> Dictionary:
+	var http := _create_request()
+	http.timeout = 20.0
+	var body := "" if payload == null else JSON.stringify(payload)
+	var request_error := http.request(url, _auth_headers(), method, body)
+	if request_error != OK:
+		http.queue_free()
+		return {"ok":false, "error":"No se pudo iniciar la petición a Supabase (código %d)." % request_error}
+	var result: Array = await http.request_completed
+	http.queue_free()
+	var request_result: int = int(result[0])
+	var response_code: int = int(result[1])
+	var response_body: PackedByteArray = result[3]
+	if request_result != HTTPRequest.RESULT_SUCCESS:
+		return {"ok":false, "error":_get_network_error_message(request_result)}
+	var response_text := response_body.get_string_from_utf8().strip_edges()
+	var parsed: Variant = JSON.parse_string(response_text) if not response_text.is_empty() else {}
+	if response_code < 200 or response_code >= 300:
+		var detail := _get_error_message(parsed if parsed is Dictionary else {}, "Supabase respondió con HTTP %d." % response_code)
+		return {"ok":false, "error":detail, "status":response_code}
+	return {"ok":true, "data":parsed}
+
+func _refresh_auth_session() -> Dictionary:
+	var http := _create_request()
+	http.timeout = 20.0
+	var request_error := http.request(
+		SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token",
+		_common_headers(),
+		HTTPClient.METHOD_POST,
+		JSON.stringify({"refresh_token":refresh_token})
+	)
+	if request_error != OK:
+		http.queue_free()
+		return {"ok":false, "error":"No se pudo renovar la sesión de Supabase (código %d)." % request_error}
+	var result: Array = await http.request_completed
+	http.queue_free()
+	var request_result: int = int(result[0])
+	var response_code: int = int(result[1])
+	if request_result != HTTPRequest.RESULT_SUCCESS:
+		return {"ok":false, "error":_get_network_error_message(request_result)}
+	var response := _parse_json_object(result[3])
+	if response_code < 200 or response_code >= 300 or not response.has("access_token"):
+		return {"ok":false, "error":_get_error_message(response, "No se pudo renovar la sesión de Supabase."), "status":response_code}
+	_save_session(response)
+	return {"ok":true}
+
+func _clear_mission_progress_cache() -> void:
+	_mission_progress_cache.clear()
+	_mission_progress_cache_user_id = ""
+	_mission_progress_cache_valid = false
+
 # ============================================
 # UTILIDADES INTERNAS
 # ============================================
 func _create_request() -> HTTPRequest:
 	var http := HTTPRequest.new()
+	http.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(http)
 	return http
 
@@ -495,6 +713,7 @@ func _save_session(response: Dictionary) -> void:
 	refresh_token = response.get("refresh_token", "")
 	current_user = response.get("user", {})
 	is_logged_in = true
+	_clear_mission_progress_cache()
 	
 	# Guardar sesión localmente
 	var config := ConfigFile.new()
@@ -507,6 +726,7 @@ func _clear_session_state() -> void:
 	refresh_token = ""
 	current_user = {}
 	is_logged_in = false
+	_clear_mission_progress_cache()
 
 func _load_saved_session() -> void:
 	var config := ConfigFile.new()

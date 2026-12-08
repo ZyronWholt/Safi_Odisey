@@ -484,7 +484,7 @@ func complete_mission() -> void:
 		st = 2
 	if mistakes <= 1 and lives_lost == 0:
 		st = 3
-	Game.complete_level(level_index, st, total)
+	await Game.complete_level(level_index, st, total, mistakes, int(elapsed))
 	await get_tree().create_timer(0.8).timeout
 	hud.show_result(true, {
 		"stars": st, "base": score, "time_bonus": time_bonus, "life_bonus": life_bonus,

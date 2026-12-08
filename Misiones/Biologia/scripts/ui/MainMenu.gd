@@ -164,7 +164,9 @@ func _cancel_reset() -> void:
 
 
 func _do_reset() -> void:
-	BiologiaGame.reset_progress()
+	var reiniciado: bool = await BiologiaGame.reset_progress()
+	if not reiniciado:
+		return
 	BiologiaSfx.play("click")
 	get_tree().reload_current_scene()
 

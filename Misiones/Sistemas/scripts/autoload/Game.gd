@@ -1,10 +1,12 @@
 extends Node
+const MisionProgress = preload("res://Scripts/mision_progress.gd")
 
 
 const UiKit = preload("res://Misiones/Sistemas/scripts/core/UiKit.gd")
 const MENU_SCENE: String = "res://Misiones/Sistemas/scenes/main_menu.tscn"
 const SELECT_SCENE: String = "res://Misiones/Sistemas/scenes/level_select.tscn"
 const ENDING_SCENE: String = "res://Misiones/Sistemas/scenes/ending.tscn"
+const MISSION_CODE := "sistemas"
 
 const LEVELS: Array = [
 	{
@@ -28,6 +30,7 @@ var unlocked: int = 1
 var stars: Dictionary = {}
 var best_scores: Dictionary = {}
 var current_level: int = 1
+var _progress_loaded := false
 
 var _fade: ColorRect = null
 var _busy: bool = false
@@ -37,6 +40,15 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
 	_build_fade()
+	SupabaseManager.logged_out.connect(_on_logged_out)
+
+
+func _on_logged_out() -> void:
+	_progress_loaded = false
+	unlocked = 1
+	stars.clear()
+	best_scores.clear()
+	current_level = 1
 
 
 # ------------------------------------------------------------------ entrada
@@ -76,6 +88,10 @@ func goto(path: String) -> void:
 	if _busy:
 		return
 	_busy = true
+	if not _progress_loaded:
+		if not await _load_progress():
+			_busy = false
+			return
 	get_tree().paused = false
 	var t1: Tween = create_tween()
 	t1.tween_property(_fade, "color:a", 1.0, 0.25)
@@ -110,10 +126,29 @@ func go_select() -> void:
 
 
 # ------------------------------------------------------------------ progreso
-func complete_level(index: int, star_count: int, score: int) -> void:
+func _load_progress() -> bool:
+	var response: Dictionary = await MisionProgress.cargar(MISSION_CODE, LEVELS.size())
+	if not bool(response.get("ok", false)):
+		SupabaseManager.report_progress_error("Sistemas: no se pudo cargar el progreso: " + str(response.get("error", "Error desconocido.")))
+		return false
+	unlocked = int(response.get("nivel_desbloqueado", 1))
+	stars = response.get("estrellas", {})
+	best_scores = response.get("puntuaciones", {})
+	_progress_loaded = true
+	return true
+
+func complete_level(index: int, star_count: int, score: int, errors: int = -1, duration_seconds: int = -1) -> bool:
+	if index < 1 or index > LEVELS.size():
+		return false
+	var response: Dictionary = await MisionProgress.guardar(MISSION_CODE, index, star_count, score, errors, duration_seconds)
+	if not bool(response.get("ok", false)):
+		_progress_loaded = false
+		SupabaseManager.report_progress_error("Sistemas: no se pudo guardar el resultado: " + str(response.get("error", "Error desconocido.")))
+		return false
 	unlocked = maxi(unlocked, mini(index + 1, LEVELS.size()))
 	stars[index] = maxi(int(stars.get(index, 0)), star_count)
 	best_scores[index] = maxi(int(best_scores.get(index, 0)), score)
+	return true
 
 
 func total_stars() -> int:
@@ -138,7 +173,13 @@ func unlock_all() -> void:
 	unlocked = LEVELS.size()
 
 
-func reset_progress() -> void:
+func reset_progress() -> bool:
+	var response: Dictionary = await MisionProgress.reiniciar(MISSION_CODE)
+	if not bool(response.get("ok", false)):
+		SupabaseManager.report_progress_error("Sistemas: no se pudo reiniciar el progreso: " + str(response.get("error", "Error desconocido.")))
+		return false
 	unlocked = 1
 	stars = {}
 	best_scores = {}
+	_progress_loaded = true
+	return true

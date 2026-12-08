@@ -76,7 +76,8 @@ func _enter_tree() -> void:
 	ProgresoAdmin.escala_mision()
 
 func _ready() -> void:
-	ProgresoAdmin.activar_perfil()
+	if not await ProgresoAdmin.activar_perfil():
+		return
 	configurar_nivel()
 	configurar_controles()
 	azar.randomize()
@@ -660,7 +661,7 @@ func evaluar_fin() -> void:
 	if mision_completa or ventas < meta_ventas or limpiezas < meta_limpieza:
 		return
 	mision_completa = true
-	var resultado: Dictionary = ProgresoAdmin.registrar_nivel("cafeteria", nivel, errores, tiempo_jugado)
+	var resultado: Dictionary = await ProgresoAdmin.registrar_nivel("cafeteria", nivel, errores, tiempo_jugado)
 	actualizar_pausa_mundo()
 	var estrellas: int = int(resultado.get("estrellas", 1))
 	var premio: String = "%d puntos de %d posibles · Mejor: %d" % [int(resultado.get("puntos",0)), ProgresoAdmin.puntos_maximos(nivel), int(resultado.get("mejor_puntuacion",0))]
@@ -676,7 +677,7 @@ Calificación: %d de 3 estrellas · Tiempo: %02d:%02d
 %s" % [
 		nivel, str(configuracion.get("nombre", "")), ventas, meta_ventas,
 		limpiezas, meta_limpieza, errores, dinero, estrellas, int(tiempo_jugado/60.0), int(tiempo_jugado)%60, premio,
-		"El siguiente nivel ya está disponible." if nivel < 3 else "¡Completaste los tres turnos de la cafetería!"
+		("No se pudo guardar el resultado: " + str(resultado.get("error", "revisa la conexión.")) if not bool(resultado.get("guardado", false)) else ("El siguiente nivel ya está disponible." if nivel < 3 else "¡Completaste los tres turnos de la cafetería!"))
 	]
 	boton_siguiente.visible = nivel < 3
 	panel_resultado.visible = true

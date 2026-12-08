@@ -61,6 +61,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if dentro and not entrando and is_instance_valid(jugador) and event.is_action_pressed("Entrar") and not event.is_echo():
 		entrando = true
 		get_viewport().set_input_as_handled()
-		if not ProgresoAdmin.abrir_zona(zona, jugador.global_position):
+		if not await ProgresoAdmin.abrir_zona(zona, jugador.global_position):
 			entrando = false
 

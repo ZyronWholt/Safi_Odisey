@@ -38,7 +38,8 @@ func _enter_tree() -> void:
 	ProgresoAdmin.escala_mision()
 
 func _ready() -> void:
-	ProgresoAdmin.activar_perfil()
+	if not await ProgresoAdmin.activar_perfil():
+		return
 	nivel = ProgresoAdmin.nivel_actual("presupuesto")
 	caso = DATOS.obtener(nivel)
 	_controles()
@@ -380,11 +381,13 @@ func _validar() -> void:
 		_actualizar()
 		return
 	terminado = true
-	var premio: Dictionary = ProgresoAdmin.registrar_nivel("presupuesto",nivel,errores,tiempo)
+	var premio: Dictionary = await ProgresoAdmin.registrar_nivel("presupuesto",nivel,errores,tiempo)
 	_modal("¡PRESUPUESTO APROBADO!","resultado")
 	_texto("Nivel %d / 3 completado · %d/3 estrellas" % [nivel,premio["estrellas"]],25,ORO)
 	_texto("El pedido cumple cantidades, plazos y presupuesto.\nGasto autorizado: $%d · Ahorro: $%d\nErrores: %d · Tiempo: %02d:%02d" % [r["total"],r["restante"],errores,int(tiempo/60.0),int(tiempo)%60],21,VERDE)
 	_texto("%d puntos de %d posibles · Mejor: %d" % [int(premio["puntos"]), ProgresoAdmin.puntos_maximos(nivel), int(premio["mejor_puntuacion"])],20,ORO)
+	if not bool(premio.get("guardado", false)):
+		_texto("No se pudo guardar el resultado: " + str(premio.get("error", "revisa la conexión.")),17,Color("ff9f91"))
 	if nivel<3: _accion("SIGUIENTE NIVEL",_siguiente,true)
 	_accion("REPETIR",_reiniciar)
 	_accion("VOLVER A ADMINISTRACIÓN",ProgresoAdmin.volver_administracion)

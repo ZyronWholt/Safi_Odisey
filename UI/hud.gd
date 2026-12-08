@@ -2,11 +2,23 @@ extends CanvasLayer
 ## HUD del campus. No modifica autenticación, base remota ni la geometría del mapa.
 const MINIMAPA = preload("res://UI/minimapa.gd")
 const RETRATO = preload("res://Jugadores/SIST_SAFI/SISTSAFI_Frontal-Sheet.png")
-const FONDO := Color("252744f2")
-const BORDE := Color("a89ce5")
-const AMBAR := Color("ffd27a")
-const CLARO := Color("f5f4ff")
-const TURQUESA := Color("a6e3c0")
+# Verde bosque transmite calma y progreso; oro reserva énfasis para recompensas.
+const FONDO := Color("103a2edd")
+const BORDE := Color("8bbf9a")
+const AMBAR := Color("f5c25e")
+const CLARO := Color("fff8e7")
+const TURQUESA := Color("a4d7b5")
+const BOTON_FONDO := Color("244a36")
+const BOTON_HOVER := Color("37734f")
+const BOTON_PRESIONADO := Color("173d2a")
+const SALIDA_FONDO := Color("623d35")
+const SALIDA_HOVER := Color("8b5041")
+const SALIDA_PRESIONADO := Color("482d2a")
+const SALIDA_BORDE := Color("e49a7d")
+const PELIGRO_FONDO := Color("7a2828")
+const PELIGRO_HOVER := Color("a33d39")
+const PELIGRO_PRESIONADO := Color("5e1e1e")
+const PELIGRO_BORDE := Color("ff9a88")
 var jugador: CharacterBody2D
 var interfaz: Control
 var hud_fijo: Control
@@ -14,18 +26,18 @@ var overlay: ColorRect
 var contenido: VBoxContainer
 var titulo_modal: Label
 var texto_perfil: Label
-var texto_nivel: Label
-var xp: ProgressBar
+var texto_estrellas: Label
 var texto_monedas: Label
 var texto_objetivo: Label
 var texto_aviso: Label
+var boton_cerrar_modal: Button
 var modal_activo := ""
 var aviso_restante: float = 0.0
+var _eliminacion_en_curso := false
 
 func _ready() -> void:
 	jugador = get_parent().get_node_or_null("Objetos_YSort/Jugador") as CharacterBody2D
 	if jugador == null: return
-	Progreso.activar_perfil()
 	interfaz = Control.new()
 	add_child(interfaz)
 	interfaz.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -37,17 +49,21 @@ func _ready() -> void:
 	_construir_hud()
 	_construir_modal()
 	_actualizar()
+	var resultado_perfil: Dictionary = await Progreso.activar_perfil()
+	_actualizar()
+	if not bool(resultado_perfil.get("ok", false)):
+		_aviso("No se pudo cargar el progreso: " + str(resultado_perfil.get("error", "Error desconocido.")))
 
 func _estilo(color: Color, borde: Color = BORDE, ancho: int = 2, compacto: bool = false) -> StyleBoxFlat:
 	var st := StyleBoxFlat.new()
 	st.bg_color = color
 	st.border_color = borde
 	st.set_border_width_all(ancho)
-	st.set_corner_radius_all(5)
-	st.content_margin_left = 7 if compacto else 12
-	st.content_margin_right = 7 if compacto else 12
-	st.content_margin_top = 4 if compacto else 8
-	st.content_margin_bottom = 4 if compacto else 8
+	st.set_corner_radius_all(10 if compacto else 16)
+	st.content_margin_left = 11 if compacto else 20
+	st.content_margin_right = 11 if compacto else 20
+	st.content_margin_top = 6 if compacto else 12
+	st.content_margin_bottom = 6 if compacto else 12
 	return st
 
 func _label(texto: String, tam: int = 15, color: Color = CLARO) -> Label:
@@ -58,17 +74,34 @@ func _label(texto: String, tam: int = 15, color: Color = CLARO) -> Label:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
-func _boton(texto: String, accion: Callable, compacto: bool = false) -> Button:
+func _boton(texto: String, accion: Callable, compacto: bool = false, tono: String = "normal") -> Button:
 	var b := Button.new()
 	b.text = texto
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size.y = 24 if compacto else 32
-	b.add_theme_font_size_override("font_size",12 if compacto else 14)
+	b.custom_minimum_size.y = 28 if compacto else 38
+	b.add_theme_font_size_override("font_size",13 if compacto else 15)
 	b.add_theme_color_override("font_color",CLARO)
-	b.add_theme_stylebox_override("normal",_estilo(Color("35395c"),BORDE,1,compacto))
-	b.add_theme_stylebox_override("hover",_estilo(Color("4b4b78"),AMBAR,2,compacto))
-	b.add_theme_stylebox_override("pressed",_estilo(Color("292b49"),AMBAR,2,compacto))
-	b.add_theme_stylebox_override("disabled",_estilo(Color("303348"),Color("676b8d"),1,compacto))
+	var fondo_normal := BOTON_FONDO
+	var fondo_hover := BOTON_HOVER
+	var fondo_presionado := BOTON_PRESIONADO
+	var borde_normal := BORDE
+	var borde_hover := TURQUESA
+	match tono:
+		"salida":
+			fondo_normal = SALIDA_FONDO
+			fondo_hover = SALIDA_HOVER
+			fondo_presionado = SALIDA_PRESIONADO
+			borde_hover = SALIDA_BORDE
+		"peligro":
+			fondo_normal = PELIGRO_FONDO
+			fondo_hover = PELIGRO_HOVER
+			fondo_presionado = PELIGRO_PRESIONADO
+			borde_normal = PELIGRO_BORDE
+			borde_hover = PELIGRO_BORDE
+	b.add_theme_stylebox_override("normal",_estilo(fondo_normal,borde_normal,1,compacto))
+	b.add_theme_stylebox_override("hover",_estilo(fondo_hover,borde_hover,2,compacto))
+	b.add_theme_stylebox_override("pressed",_estilo(fondo_presionado,borde_hover,2,compacto))
+	b.add_theme_stylebox_override("disabled",_estilo(Color("34483a"),Color("637667"),1,compacto))
 	b.pressed.connect(accion)
 	return b
 
@@ -98,60 +131,57 @@ func _columna(padre: Control, separacion: int = 4) -> VBoxContainer:
 	return v
 
 func _construir_hud() -> void:
-	var perfil := _panel(hud_fijo,Vector4.ZERO,Vector4(8,8,210,72),true)
+	var perfil := _panel(hud_fijo,Vector4.ZERO,Vector4(16,16,248,88),true)
 	var fila := HBoxContainer.new()
-	fila.add_theme_constant_override("separation",6)
+	fila.add_theme_constant_override("separation",10)
 	perfil.add_child(fila)
 	var retrato := TextureRect.new()
 	var atlas := AtlasTexture.new()
 	atlas.atlas = RETRATO
 	atlas.region = Rect2(0,0,64,64)
 	retrato.texture = atlas
-	retrato.custom_minimum_size = Vector2(44,44)
+	retrato.custom_minimum_size = Vector2(48,48)
 	retrato.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	retrato.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	retrato.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	fila.add_child(retrato)
 	var info := _columna(fila,2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	texto_perfil = _label("SAFI",14,CLARO)
+	texto_perfil = _label("SAFI",15,CLARO)
 	texto_perfil.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	info.add_child(texto_perfil)
-	texto_nivel = _label("Nivel 1",11,TURQUESA)
-	info.add_child(texto_nivel)
-	xp = ProgressBar.new()
-	xp.max_value = 100
-	xp.show_percentage = false
-	xp.custom_minimum_size.y = 7
-	xp.add_theme_stylebox_override("background",_estilo(Color("393c5c"),Color("393c5c"),0,true))
-	xp.add_theme_stylebox_override("fill",_estilo(Color("74d9a5"),Color("74d9a5"),0,true))
-	info.add_child(xp)
-	var saldo := _panel(hud_fijo,Vector4(1,0,1,0),Vector4(-188,8,-8,48),true)
-	var saldo_col := _columna(saldo,3)
+	texto_estrellas = _label("— ★",12,AMBAR)
+	info.add_child(texto_estrellas)
+	var estado := _panel(hud_fijo,Vector4(1,0,1,0),Vector4(-250,16,-16,140),true)
+	var estado_col := _columna(estado,4)
 	var arriba := HBoxContainer.new()
-	saldo_col.add_child(arriba)
-	texto_monedas = _label("0 Créditos",14,AMBAR)
+	arriba.add_theme_constant_override("separation",8)
+	estado_col.add_child(arriba)
+	var etiqueta_creditos := _label("CRÉDITOS",10,TURQUESA)
+	etiqueta_creditos.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	arriba.add_child(etiqueta_creditos)
+	texto_monedas = _label("0",16,AMBAR)
 	texto_monedas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texto_monedas.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	arriba.add_child(texto_monedas)
 	arriba.add_child(_boton_hud("ESC",func(): _abrir("pausa")))
-	var objetivo := _panel(hud_fijo,Vector4(1,0,1,0),Vector4(-188,71,-8,124),true)
-	var objetivo_col := _columna(objetivo,3)
-	texto_objetivo = _label("",11,CLARO)
+	estado_col.add_child(_label("OBJETIVO",10,TURQUESA))
+	texto_objetivo = _label("",12,CLARO)
 	texto_objetivo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	objetivo_col.add_child(texto_objetivo)
-	objetivo_col.add_child(_boton_hud("Misiones [J]",func(): _abrir("misiones")))
-	var mapa := _panel(hud_fijo,Vector4(1,1,1,1),Vector4(-166,-121,-8,-8),true)
+	estado_col.add_child(texto_objetivo)
+	estado_col.add_child(_boton_hud("Misiones [J]",func(): _abrir("misiones")))
+	var mapa := _panel(hud_fijo,Vector4(1,1,1,1),Vector4(-220,-170,-16,-16),true)
 	var mapa_col := _columna(mapa,3)
 	var mapa_titulo := HBoxContainer.new()
 	mapa_col.add_child(mapa_titulo)
-	var l := _label("CAMPUS",11,AMBAR)
+	var l := _label("MAPA DEL CAMPUS",11,TURQUESA)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mapa_titulo.add_child(l)
 	mapa_titulo.add_child(_boton_hud("M",func(): _abrir("mapa")))
 	var mini := Control.new()
 	mini.set_script(MINIMAPA)
 	mini.set("jugador",jugador)
-	mini.custom_minimum_size = Vector2(136,72)
+	mini.custom_minimum_size = Vector2(180,96)
 	mini.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mapa_col.add_child(mini)
 	texto_aviso = _label("",14,AMBAR)
@@ -169,7 +199,7 @@ func _construir_modal() -> void:
 	overlay = ColorRect.new()
 	interfaz.add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.color = Color("14152de8")
+	overlay.color = Color("071811e0")
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	var panel := _panel(overlay,Vector4(0.5,0.5,0.5,0.5),Vector4(-345,-235,345,235))
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -179,7 +209,8 @@ func _construir_modal() -> void:
 	titulo_modal = _label("",23,AMBAR)
 	titulo_modal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fila.add_child(titulo_modal)
-	fila.add_child(_boton("Cerrar [ESC]",_cerrar))
+	boton_cerrar_modal = _boton("Cerrar [ESC]",_cerrar)
+	fila.add_child(boton_cerrar_modal)
 	v.add_child(HSeparator.new())
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -199,8 +230,8 @@ func _texto(texto: String, tam: int = 16, color: Color = CLARO) -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	contenido.add_child(l)
 
-func _accion(texto: String, accion: Callable) -> void:
-	contenido.add_child(_boton(texto,accion))
+func _accion(texto: String, accion: Callable, tono: String = "normal") -> void:
+	contenido.add_child(_boton(texto,accion,false,tono))
 
 func _abrir(tipo: String) -> void:
 	if jugador == null: return
@@ -208,6 +239,7 @@ func _abrir(tipo: String) -> void:
 	get_tree().paused = true
 	overlay.show()
 	_limpiar()
+	titulo_modal.add_theme_color_override("font_color",AMBAR)
 	match tipo:
 		"pausa":
 			titulo_modal.text = "SAFI ODYSSEY  /  PAUSA"
@@ -216,7 +248,10 @@ func _abrir(tipo: String) -> void:
 			_accion("Perfil y progreso",func(): _abrir("perfil"))
 			_accion("Mapa del TESH",func(): _abrir("mapa"))
 			_accion("Configuración de música",func(): _abrir("audio"))
-			_accion("Cerrar sesión",func(): _abrir("salir"))
+			contenido.add_child(HSeparator.new())
+			_texto("CUENTA",11,TURQUESA)
+			_accion("Cerrar sesión",func(): _abrir("salir"),"salida")
+			_accion("Eliminar cuenta",func(): _abrir("eliminar_cuenta"),"peligro")
 			_texto("Controles: WASD mover · E interactuar · J misiones · M mapa · TAB perfil · H mostrar/ocultar HUD.",13,TURQUESA)
 		"misiones":
 			titulo_modal.text = "MISIONES"
@@ -225,9 +260,9 @@ func _abrir(tipo: String) -> void:
 		"perfil":
 			titulo_modal.text = "PERFIL DEL JUGADOR"
 			_texto(Progreso.nombre_jugador,24,AMBAR)
-			_texto("Nivel general %d · XP %d · Créditos %d" % [Progreso.nivel_jugador(),Progreso.xp_total(),Progreso.monedas],18)
+			_texto("Estrellas acumuladas: %d" % Progreso.estrellas_totales,18,AMBAR)
 			_texto("Tiempo de juego: %s" % _tiempo(),16)
-			_texto("El progreso de esta partida solo se conserva durante la sesión.",14,TURQUESA)
+			_texto("Tu progreso se guarda en Supabase para esta cuenta.",14,TURQUESA)
 		"mapa":
 			titulo_modal.text = "MAPA DEL TESH"
 			_texto("Verde menta: tu posición en el campus",14,TURQUESA)
@@ -255,7 +290,21 @@ func _abrir(tipo: String) -> void:
 		"salir":
 			titulo_modal.text = "CERRAR SESIÓN"
 			_texto("Cerrarás sesión y regresarás al inicio.",18)
-			_accion("Confirmar salida",_salir)
+			_accion("Confirmar salida",_salir,"salida")
+			_accion("Cancelar",func(): _abrir("pausa"))
+		"eliminar_cuenta":
+			titulo_modal.text = "ELIMINAR CUENTA"
+			titulo_modal.add_theme_color_override("font_color",PELIGRO_BORDE)
+			_texto("PRIMERA CONFIRMACIÓN",13,AMBAR)
+			_texto("Se eliminarán permanentemente tu cuenta y los datos asociados. Esta acción no se puede deshacer. Todavía no se eliminará nada en este paso.",17)
+			_accion("Continuar con la eliminación",func(): _abrir("confirmar_eliminacion"),"peligro")
+			_accion("Cancelar",func(): _abrir("pausa"))
+		"confirmar_eliminacion":
+			titulo_modal.text = "CONFIRMACIÓN FINAL"
+			titulo_modal.add_theme_color_override("font_color",PELIGRO_BORDE)
+			_texto("SEGUNDA Y ÚLTIMA CONFIRMACIÓN",13,PELIGRO_BORDE)
+			_texto("Se borrarán el perfil, créditos, estrellas, misiones, posición y demás datos de Supabase. No será posible recuperar la cuenta.",17)
+			_accion("Eliminar cuenta definitivamente",_eliminar_cuenta,"peligro")
 			_accion("Cancelar",func(): _abrir("pausa"))
 
 func _cerrar() -> void:
@@ -269,15 +318,45 @@ func _salir() -> void:
 	Progreso.escala_campus()
 	get_tree().change_scene_to_file("res://Login/login.tscn")
 
+func _eliminar_cuenta() -> void:
+	if _eliminacion_en_curso:
+		return
+	_eliminacion_en_curso = true
+	boton_cerrar_modal.disabled = true
+	for hijo in contenido.get_children():
+		if hijo is Button:
+			hijo.disabled = true
+	var response: Dictionary = await SupabaseManager.delete_account()
+	_eliminacion_en_curso = false
+	if not bool(response.get("ok", false)):
+		boton_cerrar_modal.disabled = false
+		for hijo in contenido.get_children():
+			if hijo is Button:
+				hijo.disabled = false
+		SupabaseManager.report_progress_error(
+			"No se pudo eliminar la cuenta: " + str(response.get("error", "Error desconocido."))
+		)
+		return
+	SupabaseManager.logout()
+	get_tree().paused = false
+	Progreso.escala_campus()
+	var error := get_tree().change_scene_to_file("res://Login/login.tscn")
+	if error != OK:
+		push_error("La cuenta se eliminó, pero no se pudo abrir el inicio de sesión (código %d)." % error)
+
 func _tiempo() -> String:
 	var segundos: int = int(Progreso.segundos_totales)
 	return "%02d:%02d:%02d" % [int(segundos/3600.0),int(segundos/60.0)%60,segundos%60]
 
 func _actualizar() -> void:
-	texto_perfil.text = Progreso.nombre_jugador
-	texto_nivel.text = "Nivel %d · %d/100 XP" % [Progreso.nivel_jugador(),Progreso.xp_total()%100]
-	xp.value = Progreso.xp_total()%100
-	texto_monedas.text = "%d Créditos" % Progreso.monedas
+	if Progreso.perfil_activo.is_empty():
+		texto_perfil.text = "SAFI"
+		texto_estrellas.text = "— ★"
+		texto_monedas.text = "—"
+	else:
+		texto_perfil.text = Progreso.nombre_jugador
+		texto_estrellas.text = "%d ★" % Progreso.estrellas_totales
+		texto_monedas.text = "%d" % Progreso.monedas
 	texto_objetivo.text = "Explora el campus"
 
 func _aviso(texto: String) -> void:
@@ -293,7 +372,7 @@ func _process(delta: float) -> void:
 		if aviso_restante <= 0: texto_aviso.hide()
 
 func _input(event: InputEvent) -> void:
-	if jugador == null or not (event is InputEventKey) or not event.pressed or event.echo: return
+	if _eliminacion_en_curso or jugador == null or not (event is InputEventKey) or not event.pressed or event.echo: return
 	var codigo: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
 	if codigo == KEY_ESCAPE:
 		if modal_activo.is_empty(): _abrir("pausa")

@@ -355,7 +355,9 @@ func _cancel_reset() -> void:
 
 
 func _do_reset() -> void:
-	CivilGame.reset_progress()
+	var reiniciado: bool = await CivilGame.reset_progress()
+	if not reiniciado:
+		return
 	CivilSfx.play("click")
 	get_tree().reload_current_scene()
 

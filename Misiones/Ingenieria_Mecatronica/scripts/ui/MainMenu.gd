@@ -330,7 +330,9 @@ func _cancel_reset() -> void:
 
 
 func _do_reset() -> void:
-	MecatronicaGame.reset_progress()
+	var reiniciado: bool = await MecatronicaGame.reset_progress()
+	if not reiniciado:
+		return
 	MecatronicaSfx.play("click")
 	get_tree().reload_current_scene()
 

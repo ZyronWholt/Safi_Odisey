@@ -49,7 +49,8 @@ func _enter_tree() -> void:
 	ProgresoAdmin.escala_mision()
 
 func _ready() -> void:
-	ProgresoAdmin.activar_perfil()
+	if not await ProgresoAdmin.activar_perfil():
+		return
 	nivel = ProgresoAdmin.nivel_actual("cuentas")
 	caso = DATOS.obtener(nivel)
 	documentos = caso["documentos"]
@@ -652,7 +653,7 @@ func _terminar() -> void:
 	if terminado: return
 	terminado = true
 	etapa = "terminado"
-	recompensa_obtenida = ProgresoAdmin.registrar_nivel("cuentas",nivel,errores,segundos)
+	recompensa_obtenida = await ProgresoAdmin.registrar_nivel("cuentas",nivel,errores,segundos)
 	_actualizar_hud()
 	_nuevo_modal("¡EXPEDIENTE RESUELTO!","Nivel %d de 3 · %s" % [nivel,caso["nombre"]])
 	var estrellas: int = int(recompensa_obtenida.get("estrellas",1))
@@ -660,6 +661,8 @@ func _terminar() -> void:
 	_texto("Clasificaste %d comprobantes y corregiste %d diferencias.\nErrores: %d   ·   Tiempo: %d min %02d s" % [documentos.size(),corregidos.size(),errores,int(segundos)/60,int(segundos)%60],20)
 	_texto("Saldo verificado: $%d + $%d − $%d = $%d" % [caso["saldo_inicial"],totales["ingresos"],totales["gastos"],totales["saldo"]],25,VERDE)
 	_texto("%d puntos de %d posibles · Mejor: %d" % [int(recompensa_obtenida.get("puntos",0)), ProgresoAdmin.puntos_maximos(nivel), int(recompensa_obtenida.get("mejor_puntuacion",0))],18,ORO)
+	if not bool(recompensa_obtenida.get("guardado", false)):
+		_texto("No se pudo guardar el resultado: " + str(recompensa_obtenida.get("error", "revisa la conexión.")),17,Color("ff9f91"))
 	if nivel < 3:
 		_accion("SIGUIENTE NIVEL",_siguiente,true)
 	else:

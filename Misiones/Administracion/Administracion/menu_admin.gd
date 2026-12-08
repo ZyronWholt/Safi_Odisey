@@ -1,5 +1,5 @@
 extends Control
-## Menú propio de Administración. No depende del HUD del campus ni de Supabase.
+## Menú propio de Administración. Lee el progreso a través de ProgresoAdmin.
 const IDS := ["cafeteria", "cuentas", "presupuesto"]
 const TITULOS := ["Organiza la cafetería", "El misterio de las cuentas", "La feria del presupuesto"]
 const AREAS := ["OPERACIONES E INVENTARIO", "CONTABILIDAD Y AUDITORÍA", "COMPRAS Y PRESUPUESTOS"]
@@ -28,7 +28,8 @@ var volver: Button
 var transicion := false
 
 func _ready() -> void:
-	ProgresoAdmin.activar_perfil()
+	if not await ProgresoAdmin.activar_perfil():
+		return
 	ProgresoAdmin.escala_mision()
 	cafe = ProgresoAdmin.zona == "cafeteria"
 	indices.assign([0] if cafe else [1, 2])
@@ -65,7 +66,7 @@ func _ready() -> void:
 	marca.add_child(_label("TESH  •  FORMACIÓN PROFESIONAL",12,VERDE))
 	var saldo := _col(cab_fila,0)
 	saldo.add_child(_label("%d PUNTOS" % ProgresoAdmin.puntos_totales(),18,ORO))
-	saldo.add_child(_label("%d/27 estrellas · sesión" % ProgresoAdmin.estrellas_totales(),13,VERDE))
+	saldo.add_child(_label("%d/27 estrellas" % ProgresoAdmin.estrellas_totales(),13,VERDE))
 	cuerpo = _col(raiz,10)
 	cuerpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var pie := _fila(raiz,12)
