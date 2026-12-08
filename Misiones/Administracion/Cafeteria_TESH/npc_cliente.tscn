@@ -1,0 +1,36 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Misiones/Administracion/Cafeteria_TESH/npc_cliente.gd" id="1_script"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_cliente"]
+radius = 9.0
+height = 26.0
+
+[node name="NPC_Cliente" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 3
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 14)
+shape = SubResource("CapsuleShape2D_cliente")
+
+[node name="Globo" type="PanelContainer" parent="."]
+visible = false
+z_index = 10
+offset_left = -90.0
+offset_top = -118.0
+offset_right = 90.0
+offset_bottom = -55.0
+mouse_filter = 2
+
+[node name="Mensaje" type="Label" parent="Globo"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "¡Hola!"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

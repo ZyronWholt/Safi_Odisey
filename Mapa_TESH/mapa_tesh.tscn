@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" uid="uid://b73w7re0qjfn1" path="res://Jugadores/SIST_SAFI/SISTSAFI_Lateral1-Sheet.png" id="19_4377e"]
 [ext_resource type="AudioStream" uid="uid://dba5msj2nnyfk" path="res://Musica/1.mp3" id="20_2plxk"]
 [ext_resource type="Script" uid="uid://xt0kwek74uyb" path="res://Misiones/gastronomia/integracion/PuertaSalon.gd" id="22_c08r1"]
+[ext_resource type="PackedScene" path="res://Misiones/Administracion/Administracion/entrada_admin.tscn" id="92_admin_misiones"]
 [ext_resource type="Script" uid="uid://chypibftp8y76" path="res://Estados_Jugador/entrada_mecatronica.gd" id="23_mecatronica"]
 [ext_resource type="Script" uid="uid://qf4cp67ejxwx" path="res://Estados_Jugador/entrada_sistemas.gd" id="24_sistemas"]
 [ext_resource type="Script" uid="uid://bf0bd2awjbwo4" path="res://Estados_Jugador/entrada_biologia.gd" id="25_biologia"]
@@ -2347,6 +2348,15 @@ metadata/_edit_group_ = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PuertaGastronomia" unique_id=1891239666]
 shape = SubResource("RectangleShape2D_u6spt")
+
+[node name="EntradaCafeteriaAdmin" parent="." instance=ExtResource("92_admin_misiones")]
+position = Vector2(480, -32)
+zona = "cafeteria"
+titulo = "Cafetería"
+
+[node name="EntradaAdministracion" parent="." instance=ExtResource("92_admin_misiones")]
+position = Vector2(2528, -920)
+titulo = "Administración"
 
 [node name="InteraccionMecatronica" type="Area2D" parent="." unique_id=1239313141]
 position = Vector2(3292, -1050)
