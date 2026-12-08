@@ -1,46 +1,42 @@
 extends Node
 ## Estado de las misiones de Administración durante la sesión actual.
-## Monedas, experiencia y perfil son compartidos con la UI del equipo.
+## Puntuación y estrellas de Administración; solo en memoria durante la sesión.
+## No se acreditan recompensas al HUD ni se guardan datos persistentes.
 const MISIONES := ["cafeteria", "cuentas", "presupuesto"]
-const PREMIOS := [10, 15, 20]
+const PUNTOS_MAXIMOS := [100, 150, 200]
 const CAFE := [
-	{"nombre":"Primer turno", "meta_ventas":5, "meta_limpieza":3, "max_clientes":3, "spawn_min":6.0, "spawn_max":8.0, "caja_inicial":180, "inventario":{"agua":2,"sandwich":1,"jugo":1,"galletas":1}, "recompensa":10},
-	{"nombre":"Hora del recreo", "meta_ventas":8, "meta_limpieza":5, "max_clientes":4, "spawn_min":4.0, "spawn_max":6.0, "caja_inicial":130, "inventario":{"agua":1,"sandwich":1,"jugo":1,"galletas":1}, "recompensa":15},
-	{"nombre":"Turno completo", "meta_ventas":12, "meta_limpieza":8, "max_clientes":6, "spawn_min":3.0, "spawn_max":4.5, "caja_inicial":100, "inventario":{"agua":1,"sandwich":1,"jugo":1,"galletas":1}, "recompensa":20}
+	{"nombre":"Primer turno", "meta_ventas":5, "meta_limpieza":3, "max_clientes":3, "spawn_min":6.0, "spawn_max":8.0, "caja_inicial":180, "inventario":{"agua":2,"sandwich":1,"jugo":1,"galletas":1}},
+	{"nombre":"Hora del recreo", "meta_ventas":8, "meta_limpieza":5, "max_clientes":4, "spawn_min":4.0, "spawn_max":6.0, "caja_inicial":130, "inventario":{"agua":1,"sandwich":1,"jugo":1,"galletas":1}},
+	{"nombre":"Turno completo", "meta_ventas":12, "meta_limpieza":8, "max_clientes":6, "spawn_min":3.0, "spawn_max":4.5, "caja_inicial":100, "inventario":{"agua":1,"sandwich":1,"jugo":1,"galletas":1}}
 ]
 const CUENTAS := [
-	{"nombre":"Primer expediente", "documentos":3, "diferencias":1, "recompensa":10},
-	{"nombre":"Registro alterado", "documentos":5, "diferencias":1, "recompensa":15},
-	{"nombre":"Cierre de auditoría", "documentos":7, "diferencias":2, "recompensa":20}
+	{"nombre":"Primer expediente", "documentos":3, "diferencias":1},
+	{"nombre":"Registro alterado", "documentos":5, "diferencias":1},
+	{"nombre":"Cierre de auditoría", "documentos":7, "diferencias":2}
 ]
 
 const PRESUPUESTO := [
-	{"nombre":"Material para la feria", "recompensa":10},
-	{"nombre":"Evento académico", "recompensa":15},
-	{"nombre":"Expo tecnológica", "recompensa":20}
+	{"nombre":"Material para la feria"},
+	{"nombre":"Evento académico"},
+	{"nombre":"Expo tecnológica"}
 ]
 const RUTAS := {"cafeteria":"res://Misiones/Administracion/Cafeteria_TESH/cafeteria_tesh.tscn", "cuentas":"res://Misiones/Administracion/Cuentas_TESH/cuentas_tesh.tscn", "presupuesto":"res://Misiones/Administracion/Presupuesto_TESH/presupuesto.tscn"}
 const MENU := "res://Misiones/Administracion/Administracion/menu_admin.tscn"
 const CAMPUS := "res://Mapa_TESH/mapa_tesh.tscn"
-var perfil_activo := ""
+var sesion_activa := false
 var zona := "administracion"
 var pagina_admin := "inicio"
 var mision_admin := "cuentas"
 var nivel_admin: int = 1
-var ultimo_premio: Dictionary = {}
 var completadas: Dictionary = {}
 var niveles: Dictionary = {"cafeteria":{}, "cuentas":{}, "presupuesto":{}}
 var seleccionados: Dictionary = {"cafeteria":1, "cuentas":1, "presupuesto":1}
-var error_guardado := ""
-var monedas: int:
-	get:
-		return Progreso.monedas
 
 func _ready() -> void:
 	SupabaseManager.logged_out.connect(_al_salir)
 
 func _al_salir() -> void:
-	perfil_activo = ""
+	sesion_activa = false
 	_resetear()
 
 func _resetear() -> void:
@@ -48,19 +44,16 @@ func _resetear() -> void:
 	pagina_admin = "inicio"
 	mision_admin = "cuentas"
 	nivel_admin = 1
-	ultimo_premio.clear()
 	completadas.clear()
 	for mision in MISIONES:
 		niveles[mision] = {}
 		seleccionados[mision] = 1
-	error_guardado = ""
 
 func activar_perfil() -> void:
-	Progreso.activar_perfil()
-	if perfil_activo == Progreso.perfil_activo:
+	if sesion_activa:
 		return
 	_resetear()
-	perfil_activo = Progreso.perfil_activo
+	sesion_activa = true
 
 func escala_mision() -> void:
 	get_tree().root.content_scale_size = Vector2i(1152,648)
@@ -110,11 +103,22 @@ func volver_campus() -> bool:
 	pagina_admin = "inicio"
 	return _cambiar_escena(CAMPUS)
 
-func xp_total() -> int:
-	return Progreso.xp_total()
+func puntos_maximos(numero: int) -> int:
+	return PUNTOS_MAXIMOS[clampi(numero, 1, 3) - 1]
 
-func nivel_jugador() -> int:
-	return Progreso.nivel_jugador()
+func puntos_totales() -> int:
+	var total: int = 0
+	for mision in MISIONES:
+		for registro in niveles[mision].values():
+			total += int(registro.get("puntos", 0))
+	return total
+
+func estrellas_totales() -> int:
+	var total: int = 0
+	for mision in MISIONES:
+		for registro in niveles[mision].values():
+			total += int(registro.get("estrellas", 0))
+	return total
 
 func config_nivel(mision: String, numero: int) -> Dictionary:
 	var indice: int = clampi(numero, 1, 3) - 1
@@ -146,12 +150,13 @@ func niveles_terminados(mision: String) -> int:
 
 func registrar_nivel(mision: String, numero: int, errores: int, tiempo: float = 0.0) -> Dictionary:
 	if not MISIONES.has(mision) or numero < 1 or numero > nivel_desbloqueado(mision):
-		return {"primera_vez":false, "recompensa":0, "estrellas":0, "monedas":monedas, "valido":false}
+		return {"primera_vez":false, "puntos":0, "mejor_puntuacion":0, "estrellas":0, "valido":false}
 	var fallos: int = maxi(0, errores)
 	var estrellas: int = 3 if fallos == 0 else (2 if fallos <= 2 else 1)
 	var primera: bool = not niveles[mision].has(str(numero))
-	var premio: int = PREMIOS[numero - 1] if primera else 0
+	var puntuacion: int = roundi(float(puntos_maximos(numero)) * (0.4 + 0.2 * estrellas))
 	var anterior: Dictionary = niveles[mision].get(str(numero), {})
+	var mejor_puntuacion: int = maxi(puntuacion, int(anterior.get("puntos", 0)))
 	var mejor_errores: int = fallos
 	if not anterior.is_empty() and int(anterior.get("errores", -1)) >= 0:
 		mejor_errores = mini(fallos, int(anterior["errores"]))
@@ -162,14 +167,9 @@ func registrar_nivel(mision: String, numero: int, errores: int, tiempo: float = 
 		mejor_tiempo = float(anterior.get("tiempo", 0.0))
 	niveles[mision][str(numero)] = {
 		"estrellas":maxi(estrellas, int(anterior.get("estrellas", 0))),
+		"puntos":mejor_puntuacion,
 		"errores":mejor_errores, "tiempo":mejor_tiempo
 	}
-	Progreso.monedas += premio
-	if primera:
-		Progreso.experiencia += [25, 40, 60][numero - 1]
 	completadas[mision] = niveles[mision].has("3")
 	seleccionados[mision] = numero
-	var guardado_ok: bool = true
-	if primera:
-		ultimo_premio = {"mision":mision,"nivel":numero,"monedas":premio,"xp":[25,40,60][numero-1]}
-	return {"primera_vez":primera, "recompensa":premio, "estrellas":estrellas, "monedas":monedas, "guardado":guardado_ok, "valido":true}
+	return {"primera_vez":primera, "puntos":puntuacion, "mejor_puntuacion":mejor_puntuacion, "estrellas":estrellas, "valido":true}

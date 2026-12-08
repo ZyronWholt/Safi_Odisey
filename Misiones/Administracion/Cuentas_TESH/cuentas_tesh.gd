@@ -659,8 +659,7 @@ func _terminar() -> void:
 	_texto("CALIFICACIÓN: %d / 3 ESTRELLAS" % estrellas,27,ORO)
 	_texto("Clasificaste %d comprobantes y corregiste %d diferencias.\nErrores: %d   ·   Tiempo: %d min %02d s" % [documentos.size(),corregidos.size(),errores,int(segundos)/60,int(segundos)%60],20)
 	_texto("Saldo verificado: $%d + $%d − $%d = $%d" % [caso["saldo_inicial"],totales["ingresos"],totales["gastos"],totales["saldo"]],25,VERDE)
-	var recompensa: int = int(recompensa_obtenida.get("recompensa",0))
-	_texto("+%d Zafi Coins · +%d XP" % [recompensa,[25,40,60][nivel-1]] if recompensa>0 else "Nivel ya completado: conservas tu progreso y puedes mejorar tus estrellas.",18)
+	_texto("%d puntos de %d posibles · Mejor: %d" % [int(recompensa_obtenida.get("puntos",0)), ProgresoAdmin.puntos_maximos(nivel), int(recompensa_obtenida.get("mejor_puntuacion",0))],18,ORO)
 	if nivel < 3:
 		_accion("SIGUIENTE NIVEL",_siguiente,true)
 	else:
@@ -698,7 +697,7 @@ func _objetivo() -> String:
 
 func _actualizar_hud() -> void:
 	if not is_instance_valid(detalle_hud): return
-	detalle_hud.text = "NIVEL %d / 3 · %s    |    Errores: %d    |    Zafi Coins: %d" % [nivel,str(caso["nombre"]).to_upper(),errores,ProgresoAdmin.monedas]
+	detalle_hud.text = "NIVEL %d / 3 · %s    |    Errores: %d" % [nivel,str(caso["nombre"]).to_upper(),errores]
 	progreso_hud.text = "01 COMPROBANTES %d/%d     →     02 DIFERENCIAS %d/%d     →     03 CIERRE %s" % [revisados.size(),documentos.size(),corregidos.size(),totales["diferencias"].size(),"LISTO" if terminado else "PENDIENTE"]
 
 func _avisar(texto: String) -> void:

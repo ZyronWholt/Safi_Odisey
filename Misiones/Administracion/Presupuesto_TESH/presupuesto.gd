@@ -384,8 +384,7 @@ func _validar() -> void:
 	_modal("¡PRESUPUESTO APROBADO!","resultado")
 	_texto("Nivel %d / 3 completado · %d/3 estrellas" % [nivel,premio["estrellas"]],25,ORO)
 	_texto("El pedido cumple cantidades, plazos y presupuesto.\nGasto autorizado: $%d · Ahorro: $%d\nErrores: %d · Tiempo: %02d:%02d" % [r["total"],r["restante"],errores,int(tiempo/60.0),int(tiempo)%60],21,VERDE)
-	_texto("+%d Zafi Coins · +%d XP" % [premio["recompensa"],[25,40,60][nivel-1]] if premio["primera_vez"] else "Nivel repetido: las monedas no se duplican.",20)
-	if not premio.get("guardado",false): _texto(ProgresoAdmin.error_guardado,16,Color("ffb9a3"))
+	_texto("%d puntos de %d posibles · Mejor: %d" % [int(premio["puntos"]), ProgresoAdmin.puntos_maximos(nivel), int(premio["mejor_puntuacion"])],20,ORO)
 	if nivel<3: _accion("SIGUIENTE NIVEL",_siguiente,true)
 	_accion("REPETIR",_reiniciar)
 	_accion("VOLVER A ADMINISTRACIÓN",ProgresoAdmin.volver_administracion)
@@ -408,7 +407,7 @@ func _pausa() -> void:
 func _actualizar() -> void:
 	if estado == null: return
 	var r: Dictionary = DATOS.revisar(caso,elegidas)
-	estado.text = "Nivel %d/3   |   Cotizaciones %d/%d   |   $%d disponibles   |   Errores %d   |   %d Zafi Coins" % [nivel,elegidas.size(),caso["materiales"].size(),r["restante"],errores,ProgresoAdmin.monedas]
+	estado.text = "Nivel %d/3   |   Cotizaciones %d/%d   |   $%d disponibles   |   Errores %d" % [nivel,elegidas.size(),caso["materiales"].size(),r["restante"],errores]
 
 func _process(delta: float) -> void:
 	if not modal_abierto and not terminado: tiempo+=delta

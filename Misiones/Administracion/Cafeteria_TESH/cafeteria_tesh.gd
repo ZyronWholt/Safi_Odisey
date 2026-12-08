@@ -36,7 +36,6 @@ var azar: RandomNumberGenerator = RandomNumberGenerator.new()
 var grilla: AStarGrid2D
 var jugador: CharacterBody2D
 var inventario: Dictionary = {"agua":2, "sandwich":1, "jugo":1, "galletas":1}
-var monedas_zafi: int = 0
 var dinero: int = 180
 var ventas: int = 0
 var errores: int = 0
@@ -100,7 +99,6 @@ func configurar_nivel() -> void:
 	spawn_max = float(configuracion.get("spawn_max", 8.0))
 	dinero = int(configuracion.get("caja_inicial", 180))
 	inventario = configuracion.get("inventario", inventario).duplicate(true)
-	monedas_zafi = ProgresoAdmin.monedas
 	dialogo = "Nivel %d: %s. WASD / flechas: mover · E: interactuar · 1–4: productos · ESC: pausa." % [nivel, str(configuracion.get("nombre", "Primer turno"))]
 
 func configurar_controles() -> void:
@@ -663,11 +661,9 @@ func evaluar_fin() -> void:
 		return
 	mision_completa = true
 	var resultado: Dictionary = ProgresoAdmin.registrar_nivel("cafeteria", nivel, errores, tiempo_jugado)
-	monedas_zafi = ProgresoAdmin.monedas
 	actualizar_pausa_mundo()
-	var recompensa: int = int(resultado.get("recompensa", 0))
 	var estrellas: int = int(resultado.get("estrellas", 1))
-	var premio: String = "+%d Zafi Coins · +%d XP" % [recompensa, [25,40,60][nivel-1]] if bool(resultado.get("primera_vez", false)) else "Nivel repetido: conservas tus monedas y tu mejor resultado."
+	var premio: String = "%d puntos de %d posibles · Mejor: %d" % [int(resultado.get("puntos",0)), ProgresoAdmin.puntos_maximos(nivel), int(resultado.get("mejor_puntuacion",0))]
 	texto_resultado.text = "NIVEL %d COMPLETADO
 %s
 
@@ -731,7 +727,7 @@ func actualizar_botonera() -> void:
 func refrescar_interfaz() -> void:
 	if etiqueta_estadisticas == null:
 		return
-	etiqueta_estadisticas.text = "Caja: $%d  |  Ventas: %d  |  Errores: %d  |  Limpiezas: %d  |  Zafi Coins: %d" % [dinero, ventas, errores, limpiezas, monedas_zafi]
+	etiqueta_estadisticas.text = "Caja: $%d  |  Ventas: %d  |  Errores: %d  |  Limpiezas: %d" % [dinero, ventas, errores, limpiezas]
 	etiqueta_objetivo.text = "Objetivo: pedidos %d/%d · basuras depositadas %d/%d %s" % [mini(meta_ventas, ventas), meta_ventas, mini(meta_limpieza, limpiezas), meta_limpieza, "✓ COMPLETADO" if mision_completa else ""]
 	var carga: String = "basura" if llevando_basura else (NOMBRES[llevando] if not llevando.is_empty() else "nada")
 	etiqueta_inventario.text = "Inventario: Agua %d  |  Sándwich %d  |  Jugo %d  |  Galletas %d  |  Llevas: %s" % [inventario.get("agua", 0), inventario.get("sandwich", 0), inventario.get("jugo", 0), inventario.get("galletas", 0), carga]
@@ -812,7 +808,7 @@ WASD / flechas: mover
 E: interactuar · 1–4: tomar productos
 
 Al reiniciar o volver al menú se pierde este intento.
-Los niveles desbloqueados y tus monedas se conservan." % nivel
+Los niveles desbloqueados y tus mejores resultados se conservan durante la sesión." % nivel
 	texto_pausa.custom_minimum_size.x = 522
 	texto_pausa.add_theme_font_size_override("font_size", 19)
 	texto_pausa.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -64,8 +64,8 @@ func _ready() -> void:
 	marca.add_child(_label(("SAFI ODYSSEY    /    CAFETERÍA" if cafe else "SAFI ODYSSEY    /    ADMINISTRACIÓN"),21,ORO))
 	marca.add_child(_label("TESH  •  FORMACIÓN PROFESIONAL",12,VERDE))
 	var saldo := _col(cab_fila,0)
-	saldo.add_child(_label("%d  ZAFI COINS" % ProgresoAdmin.monedas,18,ORO))
-	saldo.add_child(_label("Nivel %d  ·  %d XP" % [ProgresoAdmin.nivel_jugador(),ProgresoAdmin.xp_total()],13,VERDE))
+	saldo.add_child(_label("%d PUNTOS" % ProgresoAdmin.puntos_totales(),18,ORO))
+	saldo.add_child(_label("%d/27 estrellas · sesión" % ProgresoAdmin.estrellas_totales(),13,VERDE))
 	cuerpo = _col(raiz,10)
 	cuerpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var pie := _fila(raiz,12)
@@ -183,7 +183,6 @@ func _mostrar(destino: String) -> void:
 	var total: int = 0
 	for i in indices: total += ProgresoAdmin.niveles_terminados(IDS[i])
 	estado.text = "PROGRESO    %d de %d niveles completados  ·  sesión actual" % [total,indices.size()*3]
-	if not ProgresoAdmin.error_guardado.is_empty(): estado.text = ProgresoAdmin.error_guardado
 	match destino:
 		"misiones": _misiones()
 		"niveles": _niveles()
@@ -217,14 +216,14 @@ func _inicio() -> void:
 	menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var m := _col(menu,12)
 	m.add_child(_label("CENTRO DE MISIONES",23,ORO))
-	_texto(m,("Una misión · tres niveles. Atiende a los estudiantes y gana Zafi Coins." if cafe else "Dos misiones · tres niveles cada una. Demuestra tus habilidades y gana Zafi Coins."),17)
+	_texto(m,("Una misión · tres niveles. Atiende a los estudiantes y obtén estrellas y puntos." if cafe else "Dos misiones · tres niveles cada una. Demuestra tus habilidades y obtén estrellas y puntos."),17)
 	m.add_child(HSeparator.new())
 	var btn := _boton(m,"CONTINUAR   ›",_continuar,true,50)
 	_boton(m,"Seleccionar misión",func(): _mostrar("misiones"),false,48)
 	_boton(m,"Cómo jugar",func(): _mostrar("ayuda"),false,48)
 	_boton(m,"Regresar al campus" if _hay_campus() else "Cerrar demostración",_salir,false,44)
 	_espacio(m)
-	_texto(m,"Explora a tu ritmo. Repetir niveles mejora tus estrellas sin duplicar premios.",14,VERDE)
+	_texto(m,"Explora a tu ritmo. Repetir niveles permite mejorar tus estrellas y tu mejor puntuación.",14,VERDE)
 	btn.grab_focus()
 
 func _misiones() -> void:
@@ -291,7 +290,7 @@ func _niveles() -> void:
 		_texto(v,_objetivo(indice,n),17)
 		_espacio(v)
 		v.add_child(_label(_estrellas(id,n),27,ORO if habilitado else GRIS))
-		v.add_child(_label("Premio: %d monedas  ·  %d XP" % [[10,15,20][n-1],[25,40,60][n-1]],14,VERDE))
+		v.add_child(_label("Máx. %d pts · Mejor: %d" % [ProgresoAdmin.puntos_maximos(n), int(ProgresoAdmin.resultado_nivel(id,n).get("puntos",0))],14,VERDE))
 		var b := _boton(v,"JUGAR NIVEL   ›" if habilitado else "BLOQUEADO",_elegir_nivel.bind(n),habilitado,46)
 		b.disabled = not habilitado
 		if n == ProgresoAdmin.nivel_desbloqueado(id): b.grab_focus()
@@ -368,7 +367,7 @@ func _ayuda() -> void:
 	_texto(v,"Elige una misión y un nivel. Lee el objetivo y las instrucciones del profesor antes de comenzar.",20)
 	_texto(v,"WASD o flechas: moverte. E: interactuar con personas, documentos y estaciones. ESC: pausar. En cafetería, 1–4 sirven para tomar productos; en contabilidad, TAB abre tu cuaderno.",18)
 	_texto(v,"Los niveles completados desbloquean el siguiente. Una victoria sin errores recibe tres estrellas; con uno o dos errores, dos estrellas; con más errores, una estrella. Puedes repetir para mejorar tu resultado.",18)
-	_texto(v,"Cada nivel entrega 10, 15 o 20 monedas y 25, 40 o 60 XP la primera vez. El progreso se conserva durante la sesión actual. Si sales durante un intento, tendrás que reiniciarlo.",18,VERDE)
+	_texto(v,"Cada nivel vale hasta 100, 150 o 200 puntos. Tres estrellas: 100%, dos: 80%, una: 60%. Solo se conserva el mejor resultado de cada nivel durante la sesión. Si sales durante un intento, tendrás que reiniciarlo.",18,VERDE)
 	_espacio(v)
 	_boton(v,"VOLVER AL INICIO",func(): _mostrar("inicio"),true,44).grab_focus()
 

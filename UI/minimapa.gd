@@ -147,7 +147,7 @@ func _posicion(p: Vector2, area: Rect2) -> Vector2:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("18374a"))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("303350"))
 
 	if _vista_mapa == null or _extension.x <= 0.0 or _extension.y <= 0.0:
 		return
@@ -159,5 +159,5 @@ func _draw() -> void:
 
 	if is_instance_valid(jugador):
 		var pos := _posicion(jugador.global_position, area)
-		draw_circle(pos, 5.5, Color("102538"))
-		draw_circle(pos, 3.6, Color("74dfc2"))
+		draw_circle(pos, 5.5, Color("20223e"))
+		draw_circle(pos, 3.6, Color("74d9a5"))

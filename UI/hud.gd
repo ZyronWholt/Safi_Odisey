@@ -2,11 +2,11 @@ extends CanvasLayer
 ## HUD del campus. No modifica autenticación, base remota ni la geometría del mapa.
 const MINIMAPA = preload("res://UI/minimapa.gd")
 const RETRATO = preload("res://Jugadores/SIST_SAFI/SISTSAFI_Frontal-Sheet.png")
-const FONDO := Color("102538f2")
-const BORDE := Color("6bbdb3")
-const AMBAR := Color("f2b66d")
-const CLARO := Color("edf4f2")
-const TURQUESA := Color("91d8c6")
+const FONDO := Color("252744f2")
+const BORDE := Color("a89ce5")
+const AMBAR := Color("ffd27a")
+const CLARO := Color("f5f4ff")
+const TURQUESA := Color("a6e3c0")
 var jugador: CharacterBody2D
 var interfaz: Control
 var hud_fijo: Control
@@ -43,7 +43,7 @@ func _estilo(color: Color, borde: Color = BORDE, ancho: int = 2, compacto: bool 
 	st.bg_color = color
 	st.border_color = borde
 	st.set_border_width_all(ancho)
-	st.set_corner_radius_all(3)
+	st.set_corner_radius_all(5)
 	st.content_margin_left = 7 if compacto else 12
 	st.content_margin_right = 7 if compacto else 12
 	st.content_margin_top = 4 if compacto else 8
@@ -65,10 +65,10 @@ func _boton(texto: String, accion: Callable, compacto: bool = false) -> Button:
 	b.custom_minimum_size.y = 24 if compacto else 32
 	b.add_theme_font_size_override("font_size",12 if compacto else 14)
 	b.add_theme_color_override("font_color",CLARO)
-	b.add_theme_stylebox_override("normal",_estilo(Color("1d4052"),BORDE,1,compacto))
-	b.add_theme_stylebox_override("hover",_estilo(Color("2c5e70"),AMBAR,2,compacto))
-	b.add_theme_stylebox_override("pressed",_estilo(Color("142f40"),AMBAR,2,compacto))
-	b.add_theme_stylebox_override("disabled",_estilo(Color("263c48"),Color("526a74"),1,compacto))
+	b.add_theme_stylebox_override("normal",_estilo(Color("35395c"),BORDE,1,compacto))
+	b.add_theme_stylebox_override("hover",_estilo(Color("4b4b78"),AMBAR,2,compacto))
+	b.add_theme_stylebox_override("pressed",_estilo(Color("292b49"),AMBAR,2,compacto))
+	b.add_theme_stylebox_override("disabled",_estilo(Color("303348"),Color("676b8d"),1,compacto))
 	b.pressed.connect(accion)
 	return b
 
@@ -123,8 +123,8 @@ func _construir_hud() -> void:
 	xp.max_value = 100
 	xp.show_percentage = false
 	xp.custom_minimum_size.y = 7
-	xp.add_theme_stylebox_override("background",_estilo(Color("203c4a"),Color("203c4a"),0,true))
-	xp.add_theme_stylebox_override("fill",_estilo(Color("63c9ad"),Color("63c9ad"),0,true))
+	xp.add_theme_stylebox_override("background",_estilo(Color("393c5c"),Color("393c5c"),0,true))
+	xp.add_theme_stylebox_override("fill",_estilo(Color("74d9a5"),Color("74d9a5"),0,true))
 	info.add_child(xp)
 	var saldo := _panel(hud_fijo,Vector4(1,0,1,0),Vector4(-188,8,-8,48),true)
 	var saldo_col := _columna(saldo,3)
@@ -169,7 +169,7 @@ func _construir_modal() -> void:
 	overlay = ColorRect.new()
 	interfaz.add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.color = Color("061622e8")
+	overlay.color = Color("14152de8")
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	var panel := _panel(overlay,Vector4(0.5,0.5,0.5,0.5),Vector4(-345,-235,345,235))
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -230,7 +230,7 @@ func _abrir(tipo: String) -> void:
 			_texto("El progreso de esta partida solo se conserva durante la sesión.",14,TURQUESA)
 		"mapa":
 			titulo_modal.text = "MAPA DEL TESH"
-			_texto("Turquesa: tu posición en el campus",14,TURQUESA)
+			_texto("Verde menta: tu posición en el campus",14,TURQUESA)
 			var plano := Control.new()
 			plano.set_script(MINIMAPA)
 			plano.set("jugador",jugador)
