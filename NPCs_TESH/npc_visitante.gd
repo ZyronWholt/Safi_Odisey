@@ -1,5 +1,29 @@
 extends CharacterBody2D
 
+class DialogInputListener:
+	extends Node
+
+	signal next_part_requested
+	signal close_requested
+
+	var question_field: LineEdit
+
+	func _input(event: InputEvent) -> void:
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode == KEY_Q:
+				get_viewport().set_input_as_handled()
+				close_requested.emit()
+				var layer := get_parent()
+				if is_instance_valid(layer):
+					layer.queue_free()
+				return
+
+			if event.keycode == KEY_SPACE:
+				if is_instance_valid(question_field) and question_field.has_focus():
+					return
+				get_viewport().set_input_as_handled()
+				next_part_requested.emit()
+				
 # Control autónomo de NPCs en el mapa TESH, sin tocar Zafi, puertas ni interiores
 # Se con
 const ESCENA_DIALOGO: PackedScene = preload("res://IA/dialogo_npc.tscn")
@@ -20,10 +44,16 @@ var jugador_referencia: CharacterBody2D = null
 
 var puede_interactuar: bool = false
 var dialogo_abierto: bool = false
+var solicitud_ia: HTTPRequest
+var solicitud_pendiente: bool = false
 
 var capa_interfaz: CanvasLayer = null
 var campo_pregunta: LineEdit = null
 var boton_enviar: Button = null
+var escuchador_dialogo: DialogInputListener = null
+var paginas_respuesta: Array[String] = []
+var pagina_actual: int = 0
+var burbuja_oculta_por_fin: bool = false
 
 
 @onready var imagen: AnimatedSprite2D = $AnimatedSprite2D
@@ -33,6 +63,12 @@ var boton_enviar: Button = null
 
 func _ready() -> void:
 	aplicar_estilo_globo()
+
+	solicitud_ia = HTTPRequest.new()
+	solicitud_ia.timeout = 180.0
+	add_child(solicitud_ia)
+
+	solicitud_ia.request_completed.connect(_al_recibir_respuesta)
 
 
 func enlazar_jugador(nuevo_jugador: CharacterBody2D) -> void:
@@ -190,7 +226,7 @@ func cambiar_direccion() -> void:
 
 func mostrar_globo(mostrar: bool) -> void:
 	if dialogo_abierto:
-		globo.visible = true
+		globo.visible = not burbuja_oculta_por_fin
 	else:
 		globo.visible = mostrar
 
@@ -204,18 +240,11 @@ func establecer_interaccion(valor: bool) -> void:
 # =========================================
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("cerrar_dialogo_npc") and not event.is_echo():
-		if dialogo_abierto:
-			cerrar_dialogo()
-			get_viewport().set_input_as_handled()
-			return
-
 	if event.is_action_pressed("interactuar_npc") and not event.is_echo():
 		if puede_interactuar and not dialogo_abierto:
 			abrir_dialogo()
 			get_viewport().set_input_as_handled()
 			return
-
 
 
 # =========================================
@@ -227,9 +256,9 @@ func abrir_dialogo() -> void:
 		return
 
 	dialogo_abierto = true
+	burbuja_oculta_por_fin = false
 
-	# Ocultar el comentario original.
-	# La burbuja permanece sobre el NPC.
+	# Mostrar el saludo inicial en la burbuja del NPC.
 	mensaje.text = nombre_personaje + ": Hola, ¿en qué puedo ayudarte?"
 	globo.show()
 
@@ -239,6 +268,12 @@ func abrir_dialogo() -> void:
 	capa_interfaz.layer = 100
 
 	get_tree().root.add_child(capa_interfaz)
+
+	# Este lector sigue activo aunque el NPC desaparezca del mapa.
+	escuchador_dialogo = DialogInputListener.new()
+	escuchador_dialogo.next_part_requested.connect(_avanzar_pagina)
+	escuchador_dialogo.close_requested.connect(_cerrar_dialogo_desde_listener)
+	capa_interfaz.add_child(escuchador_dialogo)
 
 	var raiz := Control.new()
 	raiz.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -265,6 +300,8 @@ func abrir_dialogo() -> void:
 	panel.add_child(fila)
 
 	campo_pregunta = LineEdit.new()
+	if is_instance_valid(escuchador_dialogo):
+		escuchador_dialogo.question_field = campo_pregunta
 	campo_pregunta.placeholder_text = "Escribe tu pregunta..."
 	campo_pregunta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	campo_pregunta.custom_minimum_size = Vector2(0, 36)
@@ -281,13 +318,40 @@ func abrir_dialogo() -> void:
 	campo_pregunta.grab_focus()
 
 
+func _avanzar_pagina() -> void:
+	if not dialogo_abierto or solicitud_pendiente:
+		return
+
+	if is_instance_valid(campo_pregunta) and campo_pregunta.has_focus():
+		return
+
+	if pagina_actual < paginas_respuesta.size() - 1:
+		pagina_actual += 1
+		_mostrar_pagina_actual()
+	else:
+		# Al terminar la última página, ocultar el panel completo.
+		mensaje.text = ""
+		burbuja_oculta_por_fin = true
+		globo.hide()
+
+		paginas_respuesta.clear()
+		pagina_actual = 0
+
+
+func _cerrar_dialogo_desde_listener() -> void:
+	if dialogo_abierto:
+		cerrar_dialogo()
+
+
 # =========================================
 # ENVIAR PREGUNTA
 # =========================================
 
 func enviar_pregunta(_texto: String = "") -> void:
-
 	if not is_instance_valid(campo_pregunta):
+		return
+
+	if solicitud_pendiente:
 		return
 
 	var texto: String = campo_pregunta.text.strip_edges()
@@ -298,13 +362,76 @@ func enviar_pregunta(_texto: String = "") -> void:
 	print("NPC: ", id_npc)
 	print("Pregunta: ", texto)
 
-	# Respuesta provisional en la burbuja del NPC.
-	mostrar_respuesta(
-        "He recibido tu pregunta. Pronto podré responderte."
+	var datos := {
+		"npc_id": id_npc,
+		"mensaje": texto
+	}
+
+	var cuerpo := JSON.stringify(datos)
+	var encabezados := ["Content-Type: application/json"]
+
+	mostrar_respuesta("Estoy pensando en tu pregunta...")
+
+	var error := solicitud_ia.request(
+		"http://127.0.0.1:8000/dialogo",
+		encabezados,
+		HTTPClient.METHOD_POST,
+		cuerpo
 	)
 
+	if error != OK:
+		mostrar_respuesta("No pude enviar tu pregunta. Inténtalo de nuevo.")
+		print("Error al iniciar la solicitud HTTP: ", error)
+		return
+
+	solicitud_pendiente = true
+	if is_instance_valid(boton_enviar):
+		boton_enviar.disabled = true
+
 	campo_pregunta.clear()
-	campo_pregunta.grab_focus()
+	campo_pregunta.release_focus()
+
+
+func _al_recibir_respuesta(
+	resultado: int,
+	codigo: int,
+	_encabezados: PackedStringArray,
+	cuerpo: PackedByteArray
+) -> void:
+	solicitud_pendiente = false
+
+	if is_instance_valid(boton_enviar):
+		boton_enviar.disabled = false
+
+	if resultado != HTTPRequest.RESULT_SUCCESS:
+		mostrar_respuesta("No pude conectar con el servidor de IA.")
+		print("Error de conexión HTTPRequest: ", resultado)
+		return
+
+	var texto_respuesta := cuerpo.get_string_from_utf8()
+	var datos = JSON.parse_string(texto_respuesta)
+
+	if codigo != 200:
+		var detalle := "Error del servidor: " + str(codigo)
+		if datos is Dictionary:
+			detalle = str(datos.get("detail", detalle))
+		mostrar_respuesta(detalle)
+		print("Respuesta HTTP: ", texto_respuesta)
+		return
+
+	if not datos is Dictionary:
+		mostrar_respuesta("No pude interpretar la respuesta del servidor.")
+		print("Respuesta JSON no válida: ", texto_respuesta)
+		return
+
+	var respuesta: String = str(datos.get("respuesta", ""))
+
+	if respuesta.is_empty():
+		mostrar_respuesta("El NPC no devolvió una respuesta.")
+		return
+
+	mostrar_respuesta(respuesta)
+	print("Respuesta de ", id_npc, ": ", respuesta)
 
 
 # =========================================
@@ -312,13 +439,127 @@ func enviar_pregunta(_texto: String = "") -> void:
 # =========================================
 
 func mostrar_respuesta(texto: String) -> void:
-
-	if not is_instance_valid(globo):
+	if not is_instance_valid(globo) or not is_instance_valid(mensaje):
 		return
 
-	mensaje.text = texto
+	# Una nueva respuesta vuelve a mostrar la burbuja.
+	burbuja_oculta_por_fin = false
+
+	# Quitar marcas Markdown para que no aparezcan asteriscos en la burbuja.
+	var texto_limpio := texto.replace("**", "").replace("*", "")
+	paginas_respuesta = _dividir_en_paginas(texto_limpio, 150)
+	pagina_actual = 0
+	_mostrar_pagina_actual()
+	globo.show()
+
+
+func _dividir_en_paginas(texto: String, _max_caracteres: int) -> Array[String]:
+	var resultado: Array[String] = []
+	var limpio := texto.replace("\r", "").strip_edges()
+
+	# Si la IA escribió varios puntos en una sola línea, separarlos por su numeración.
+	var regex_numeracion := RegEx.new()
+	regex_numeracion.compile("\\s+(?=\\d+[:.)]\\s)")
+	limpio = regex_numeracion.sub(limpio, "\n", true)
+
+	var lineas := limpio.split("\n", false)
+	var es_lista_numerada := false
+
+	for linea in lineas:
+		if linea.strip_edges().is_empty():
+			continue
+
+		var regex_punto := RegEx.new()
+		regex_punto.compile("^\\s*\\d+[:.)]\\s*")
+
+		if regex_punto.search(linea):
+			es_lista_numerada = true
+			break
+
+	if es_lista_numerada:
+		var punto_actual := ""
+
+		for linea in lineas:
+			var parte := linea.strip_edges()
+
+			if parte.is_empty():
+				continue
+
+			var regex_inicio := RegEx.new()
+			regex_inicio.compile("^\\s*\\d+[:.)]\\s*")
+
+			if regex_inicio.search(parte):
+				if not punto_actual.is_empty():
+					resultado.append(punto_actual.strip_edges())
+				punto_actual = parte
+			elif not punto_actual.is_empty():
+				punto_actual += " " + parte
+
+		if not punto_actual.is_empty():
+			resultado.append(punto_actual.strip_edges())
+	else:
+		# En respuestas sin numeración, avanzar por oración completa.
+		var regex_oraciones := RegEx.new()
+		regex_oraciones.compile("[^.!?]+[.!?]+|[^.!?]+$")
+		var oraciones: Array[RegExMatch] = regex_oraciones.search_all(limpio)
+
+		for oracion: RegExMatch in oraciones:
+			var parte: String = oracion.get_string().strip_edges()
+
+			if not parte.is_empty():
+				resultado.append(parte)
+
+	if resultado.is_empty():
+		resultado.append(limpio)
+
+	# Los puntos largos se reparten en partes por palabras.
+	var fragmentos: Array[String] = []
+	var maximo_caracteres: int = 105
+
+	for elemento: String in resultado:
+		var palabras: PackedStringArray = elemento.split(" ", false)
+		var fragmento: String = ""
+
+		for indice in range(palabras.size()):
+			var palabra: String = palabras[indice]
+
+			if fragmento.is_empty():
+				fragmento = palabra
+			elif fragmento.length() + palabra.length() + 1 <= maximo_caracteres:
+				fragmento += " " + palabra
+			else:
+				var palabras_restantes: int = palabras.size() - indice
+
+				if palabras_restantes == 1:
+					fragmento += " " + palabra
+					break
+
+				fragmentos.append(fragmento)
+				fragmento = palabra
+
+		if not fragmento.is_empty():
+			fragmentos.append(fragmento)
+
+	# Evitar que una sola palabra quede aislada en una página.
+	if fragmentos.size() >= 2:
+		var ultima: String = fragmentos[fragmentos.size() - 1]
+
+		if ultima.split(" ", false).size() == 1:
+			fragmentos[fragmentos.size() - 2] += " " + ultima
+			fragmentos.remove_at(fragmentos.size() - 1)
+
+	return fragmentos
+
+
+func _mostrar_pagina_actual() -> void:
+	if pagina_actual < 0 or pagina_actual >= paginas_respuesta.size():
+		return
+
+	var contenido: String = paginas_respuesta[pagina_actual]
+	mensaje.text = contenido
 	mensaje.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
+	burbuja_oculta_por_fin = false
 	globo.show()
 
 
@@ -327,18 +568,21 @@ func mostrar_respuesta(texto: String) -> void:
 # =========================================
 
 func cerrar_dialogo() -> void:
-
 	if not dialogo_abierto:
 		return
 
 	dialogo_abierto = false
+	burbuja_oculta_por_fin = false
 
 	if is_instance_valid(capa_interfaz):
 		capa_interfaz.queue_free()
 
 	capa_interfaz = null
+	escuchador_dialogo = null
 	campo_pregunta = null
 	boton_enviar = null
+	paginas_respuesta.clear()
+	pagina_actual = 0
 
 	# Recuperar comentario original.
 	mensaje.text = comentario
@@ -352,7 +596,6 @@ func cerrar_dialogo() -> void:
 # =========================================
 
 func obtener_especialidad() -> String:
-
 	if id_npc.begins_with("BIO"):
 		return "Biología"
 	elif id_npc.begins_with("GASTRO"):
