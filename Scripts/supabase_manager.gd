@@ -449,6 +449,37 @@ func get_player_dashboard() -> Dictionary:
 		return {"ok":false, "error":"Supabase no devolvió el perfil del jugador."}
 	return {"ok":true, "data":rows[0]}
 
+func get_player_skin_state() -> Dictionary:
+	if not is_logged_in or str(current_user.get("id", "")).is_empty():
+		return {"ok":false, "error":"Se requiere una sesión autenticada para cargar las skins."}
+	return await _request_json(
+		SUPABASE_URL + "/rest/v1/rpc/get_player_skin_state",
+		HTTPClient.METHOD_POST,
+		{}
+	)
+
+func purchase_player_skin(skin_code: String) -> Dictionary:
+	if not is_logged_in or str(current_user.get("id", "")).is_empty():
+		return {"ok":false, "error":"Se requiere una sesión autenticada para comprar skins."}
+	if skin_code.is_empty():
+		return {"ok":false, "error":"Se debe indicar la skin que se quiere comprar."}
+	return await _request_json(
+		SUPABASE_URL + "/rest/v1/rpc/purchase_player_skin",
+		HTTPClient.METHOD_POST,
+		{"p_skin_code":skin_code}
+	)
+
+func equip_player_skin(skin_code: String) -> Dictionary:
+	if not is_logged_in or str(current_user.get("id", "")).is_empty():
+		return {"ok":false, "error":"Se requiere una sesión autenticada para equipar skins."}
+	if skin_code.is_empty():
+		return {"ok":false, "error":"Se debe indicar la skin que se quiere equipar."}
+	return await _request_json(
+		SUPABASE_URL + "/rest/v1/rpc/equip_player_skin",
+		HTTPClient.METHOD_POST,
+		{"p_skin_code":skin_code}
+	)
+
 func update_display_name(display_name: String) -> Dictionary:
 	var user_id := str(current_user.get("id", ""))
 	var nombre := display_name.strip_edges()

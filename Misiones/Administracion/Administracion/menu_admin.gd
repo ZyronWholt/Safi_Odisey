@@ -6,7 +6,6 @@ const AREAS := ["OPERACIONES E INVENTARIO", "CONTABILIDAD Y AUDITORÍA", "COMPRA
 const DESCRIPCIONES := ["Atiende clientes, controla el inventario y mantén limpias las mesas.", "Investiga documentos, corrige diferencias y calcula el saldo del expediente.", "Compara proveedores y autoriza compras sin exceder el presupuesto."]
 const ICONOS := [preload("res://Misiones/Administracion/Administracion/iconos/cafeteria.png"),preload("res://Misiones/Administracion/Administracion/iconos/cuentas.png"),preload("res://Misiones/Administracion/Administracion/iconos/presupuesto.png")]
 const FOTOS := [preload("res://Misiones/Administracion/Cafeteria_TESH/interior_cafeteria.png"),preload("res://Misiones/Administracion/Cuentas_TESH/interior_cuentas.png"),preload("res://Misiones/Administracion/Cuentas_TESH/interior_cuentas.png")]
-const SAFI := preload("res://Misiones/Administracion/Cafeteria_TESH/Jugadores/SIST_SAFI/SISTSAFI_Frontal-Sheet.png")
 const DOCENTE := preload("res://Misiones/Administracion/Cafeteria_TESH/NPCs_TESH/sprites/ADMIN_Profesor_Frontal.png")
 const PRES := preload("res://Misiones/Administracion/Presupuesto_TESH/datos_presupuesto.gd")
 const ORO := Color("efc86e")
@@ -203,7 +202,7 @@ func _inicio() -> void:
 	h.add_child(_label(("BIENVENIDO A LA CAFETERÍA" if cafe else "BIENVENIDO AL CENTRO ADMINISTRATIVO"),14,VERDE))
 	h.add_child(_label("CAFETERÍA" if cafe else "ADMINISTRACIÓN",38,ORO))
 	_texto(h,("Organiza pedidos, inventario y limpieza en tres turnos de servicio." if cafe else "Aprende a organizar, analizar y decidir. Cada actividad pone a prueba una habilidad administrativa diferente."),18,CREMA)
-	var arte := _imagen(h,_retrato(SAFI),176)
+	var arte := _imagen(h,_retrato(SkinManager.front_texture(SkinManager.equipped_skin)),176)
 	arte.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var distintivos := _fila(h,10)
 	for i in indices:

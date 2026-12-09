@@ -252,10 +252,10 @@ func crear_jugador() -> void:
 	if animaciones.has_animation("default"):
 		animaciones.remove_animation("default")
 	var direcciones: Dictionary = {
-		"Frontal": "res://Misiones/Administracion/Cafeteria_TESH/Jugadores/SIST_SAFI/SISTSAFI_Frontal-Sheet.png",
-		"Espalda": "res://Misiones/Administracion/Cafeteria_TESH/Jugadores/SIST_SAFI/SISTSAFI_Espaldal-Sheet.png",
-		"Lateral_1": "res://Misiones/Administracion/Cafeteria_TESH/Jugadores/SIST_SAFI/SISTSAFI_Lateral1-Sheet.png",
-		"Lateral_2": "res://Misiones/Administracion/Cafeteria_TESH/Jugadores/SIST_SAFI/SISTSAFI_Lateral2-Sheet.png"
+		"Frontal": "res://Safis/Tesh_Safi/TESHFAFI_Frontal-Sheet.png",
+		"Espalda": "res://Safis/Tesh_Safi/TESHFAFI_Espalda-Sheet.png",
+		"Lateral_1": "res://Safis/Tesh_Safi/TESHFAFI_Lateral1-Sheet.png",
+		"Lateral_2": "res://Safis/Tesh_Safi/TESHFAFI_Lateral2-Sheet.png"
 	}
 	for nombre in direcciones.keys():
 		var textura: Texture2D = load(str(direcciones[nombre])) as Texture2D
@@ -273,6 +273,7 @@ func crear_jugador() -> void:
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.z_index = 6
 	jugador.add_child(sprite)
+	SkinManager.apply_to_sprite(sprite)
 	var forma: CollisionShape2D = CollisionShape2D.new()
 	forma.position = Vector2(0, 14)
 	var capsula: CapsuleShape2D = CapsuleShape2D.new()

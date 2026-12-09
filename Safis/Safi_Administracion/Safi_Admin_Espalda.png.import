@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdxaxuynq805y"
-path="res://.godot/imported/SISTSAFI_Espaldal-Sheet.png-2f6ba58f988f5e6823ce5e3f15a4196c.ctex"
+uid="uid://yo5racsy6v5q"
+path="res://.godot/imported/Safi_Admin_Espalda.png-7633d2621cb2f9fcb98b74265f2bc07e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Jugadores/SIST_SAFI/SISTSAFI_Espaldal-Sheet.png"
-dest_files=["res://.godot/imported/SISTSAFI_Espaldal-Sheet.png-2f6ba58f988f5e6823ce5e3f15a4196c.ctex"]
+source_file="res://Safis/Safi_Administracion/Safi_Admin_Espalda.png"
+dest_files=["res://.godot/imported/Safi_Admin_Espalda.png-7633d2621cb2f9fcb98b74265f2bc07e.ctex"]
 
 [params]
 

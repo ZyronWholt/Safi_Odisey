@@ -23,6 +23,7 @@ const PlateGame = preload("res://Misiones/gastronomia/scripts/core/minigames/Pla
 const OvenGame = preload("res://Misiones/gastronomia/scripts/core/minigames/OvenGame.gd")
 
 const TILE: int = 32
+const MAX_LEVEL_POINTS: Array[int] = [480, 960, 960, 1120, 1280]
 ## Escala visual de estaciones, ingredientes y objetos del mapa (antes se veían muy pequeños).
 const OBJ_SCALE: float = 1.6
 const SOLID_SCALE: float = 1.3
@@ -349,7 +350,7 @@ func step_done(i: int, points: int = STEP_POINTS) -> void:
 
 
 func add_score(n: int) -> void:
-	score = maxi(0, score + n)
+	score = clampi(score + n, 0, MAX_LEVEL_POINTS[clampi(level_index, 1, MAX_LEVEL_POINTS.size()) - 1])
 	hud.set_score(score)
 
 

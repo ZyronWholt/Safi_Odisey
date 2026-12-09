@@ -188,13 +188,13 @@ func _crear_jugador() -> void:
 	var animaciones := SpriteFrames.new()
 	animaciones.remove_animation("default")
 	var archivos: Dictionary = {
-		"Frontal":"SISTSAFI_Frontal-Sheet.png", "Espalda":"SISTSAFI_Espaldal-Sheet.png",
-		"Lateral_1":"SISTSAFI_Lateral1-Sheet.png", "Lateral_2":"SISTSAFI_Lateral2-Sheet.png"
+		"Frontal":"TESHFAFI_Frontal-Sheet.png", "Espalda":"TESHFAFI_Espalda-Sheet.png",
+		"Lateral_1":"TESHFAFI_Lateral1-Sheet.png", "Lateral_2":"TESHFAFI_Lateral2-Sheet.png"
 	}
 	for direccion in archivos:
 		animaciones.add_animation(direccion)
 		animaciones.set_animation_speed(direccion,8.0)
-		var textura: Texture2D = load("res://Misiones/Administracion/Cafeteria_TESH/Jugadores/SIST_SAFI/"+str(archivos[direccion])) as Texture2D
+		var textura: Texture2D = load("res://Safis/Tesh_Safi/"+str(archivos[direccion])) as Texture2D
 		for i in range(5):
 			var frame := AtlasTexture.new()
 			frame.atlas = textura
@@ -206,6 +206,7 @@ func _crear_jugador() -> void:
 	sprite.position = Vector2(0,-16)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	jugador.add_child(sprite)
+	SkinManager.apply_to_sprite(sprite)
 	var forma := CollisionShape2D.new()
 	var capsula := CapsuleShape2D.new()
 	capsula.radius = 10.0

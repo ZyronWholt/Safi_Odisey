@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdl42es5mo0uj"
-path="res://.godot/imported/SISTSAFI_Frontal-Sheet.png-ef255a4bb0dedd72c68f2281d95990bb.ctex"
+uid="uid://bnfrp0kkwr1hl"
+path="res://.godot/imported/SISTSAFI_Frontal-Sheet.png-46b7da3b4e1b8c00c3e3774f038132ff.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Jugadores/SIST_SAFI/SISTSAFI_Frontal-Sheet.png"
-dest_files=["res://.godot/imported/SISTSAFI_Frontal-Sheet.png-ef255a4bb0dedd72c68f2281d95990bb.ctex"]
+source_file="res://Safis/Sist_Safi/SISTSAFI_Frontal-Sheet.png"
+dest_files=["res://.godot/imported/SISTSAFI_Frontal-Sheet.png-46b7da3b4e1b8c00c3e3774f038132ff.ctex"]
 
 [params]
 

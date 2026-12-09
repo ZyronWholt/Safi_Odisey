@@ -16,6 +16,7 @@ const TILE: int = 32
 const COLS: int = 30
 const ROWS: int = 20
 const FIELD_Y: int = 80
+const MAX_LEVEL_POINTS: Array[int] = [400, 500, 500]
 const STEP_POINTS: int = 100
 
 const SCREEN_WIDTH: int = 960
@@ -520,7 +521,7 @@ func step_done(i: int, points: int = STEP_POINTS) -> void:
 
 
 func add_score(n: int) -> void:
-	score = maxi(0, score + n)
+	score = clampi(score + n, 0, MAX_LEVEL_POINTS[clampi(level_index, 1, MAX_LEVEL_POINTS.size()) - 1])
 
 	if hud != null:
 		hud.set_score(score)

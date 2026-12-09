@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## HUD del campus. No modifica autenticación, base remota ni la geometría del mapa.
 const MINIMAPA = preload("res://UI/minimapa.gd")
-const RETRATO = preload("res://Jugadores/SIST_SAFI/SISTSAFI_Frontal-Sheet.png")
+const ICONO_TIENDA_SKINS = preload("res://UI/tienda_skins.svg")
 # Verde bosque transmite calma y progreso; oro reserva énfasis para recompensas.
 const FONDO := Color("103a2edd")
 const BORDE := Color("8bbf9a")
@@ -24,6 +24,7 @@ var interfaz: Control
 var hud_fijo: Control
 var overlay: ColorRect
 var contenido: VBoxContainer
+var retrato_jugador: TextureRect
 var titulo_modal: Label
 var texto_perfil: Label
 var texto_estrellas: Label
@@ -34,6 +35,8 @@ var boton_cerrar_modal: Button
 var modal_activo := ""
 var aviso_restante: float = 0.0
 var _eliminacion_en_curso := false
+var _operacion_skin_en_curso := false
+var _error_tienda_skin := ""
 
 func _ready() -> void:
 	jugador = get_parent().get_node_or_null("Objetos_YSort/Jugador") as CharacterBody2D
@@ -48,11 +51,16 @@ func _ready() -> void:
 	hud_fijo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_construir_hud()
 	_construir_modal()
+	SkinManager.skin_changed.connect(_actualizar_skin)
 	_actualizar()
 	var resultado_perfil: Dictionary = await Progreso.activar_perfil()
 	_actualizar()
 	if not bool(resultado_perfil.get("ok", false)):
 		_aviso("No se pudo cargar el progreso: " + str(resultado_perfil.get("error", "Error desconocido.")))
+		return
+	var resultado_skins: Dictionary = await SkinManager.load_state()
+	if not bool(resultado_skins.get("ok", false)):
+		_aviso("No se pudieron cargar las skins: " + str(resultado_skins.get("error", "Error desconocido.")))
 
 func _estilo(color: Color, borde: Color = BORDE, ancho: int = 2, compacto: bool = false) -> StyleBoxFlat:
 	var st := StyleBoxFlat.new()
@@ -135,16 +143,16 @@ func _construir_hud() -> void:
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation",10)
 	perfil.add_child(fila)
-	var retrato := TextureRect.new()
+	retrato_jugador = TextureRect.new()
 	var atlas := AtlasTexture.new()
-	atlas.atlas = RETRATO
+	atlas.atlas = SkinManager.front_texture(SkinManager.equipped_skin)
 	atlas.region = Rect2(0,0,64,64)
-	retrato.texture = atlas
-	retrato.custom_minimum_size = Vector2(48,48)
-	retrato.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	retrato.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	retrato.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	fila.add_child(retrato)
+	retrato_jugador.texture = atlas
+	retrato_jugador.custom_minimum_size = Vector2(48,48)
+	retrato_jugador.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	retrato_jugador.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	retrato_jugador.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fila.add_child(retrato_jugador)
 	var info := _columna(fila,2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texto_perfil = _label("SAFI",15,CLARO)
@@ -164,6 +172,12 @@ func _construir_hud() -> void:
 	texto_monedas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texto_monedas.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	arriba.add_child(texto_monedas)
+	var boton_skins := _boton_hud("",func(): _abrir("tienda_skins"))
+	boton_skins.icon = ICONO_TIENDA_SKINS
+	boton_skins.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boton_skins.custom_minimum_size.x = 34
+	boton_skins.tooltip_text = "Tienda de skins"
+	arriba.add_child(boton_skins)
 	arriba.add_child(_boton_hud("ESC",func(): _abrir("pausa")))
 	estado_col.add_child(_label("OBJETIVO",10,TURQUESA))
 	texto_objetivo = _label("",12,CLARO)
@@ -257,6 +271,9 @@ func _abrir(tipo: String) -> void:
 			titulo_modal.text = "MISIONES"
 			_texto("Consulta las actividades en los edificios del campus.",18,AMBAR)
 			_texto("Acércate a las entradas de cada carrera para iniciar sus actividades.",16,TURQUESA)
+		"tienda_skins":
+			titulo_modal.text = "TIENDA DE SKINS"
+			_mostrar_tienda_skins()
 		"perfil":
 			titulo_modal.text = "PERFIL DEL JUGADOR"
 			_texto(Progreso.nombre_jugador,24,AMBAR)
@@ -307,10 +324,128 @@ func _abrir(tipo: String) -> void:
 			_accion("Eliminar cuenta definitivamente",_eliminar_cuenta,"peligro")
 			_accion("Cancelar",func(): _abrir("pausa"))
 
+func _mostrar_tienda_skins() -> void:
+	_texto("Cargando catálogo de skins...",15,TURQUESA)
+	var response: Dictionary = await SkinManager.load_state()
+	if modal_activo != "tienda_skins":
+		return
+	_limpiar()
+	if not bool(response.get("ok", false)):
+		_texto("No se pudo cargar la tienda: " + str(response.get("error", "Error desconocido.")),15,AMBAR)
+		_accion("Reintentar",func(): _abrir("tienda_skins"))
+		return
+	_texto("Saldo: %d créditos" % Progreso.monedas,18,AMBAR)
+	_texto("Máximo teórico: 13.740 créditos con puntuación perfecta en los 29 niveles. Cada nivel acredita solo el primer intento.",13,TURQUESA)
+	if not _error_tienda_skin.is_empty():
+		_texto(_error_tienda_skin,14,AMBAR)
+		_error_tienda_skin = ""
+	for skin in SkinManager.shop_items():
+		_agregar_skin_a_tienda(skin)
+
+func _agregar_skin_a_tienda(skin: Dictionary) -> void:
+	var tarjeta := PanelContainer.new()
+	tarjeta.add_theme_stylebox_override("panel",_estilo(Color("173d2a"),BORDE,1,true))
+	tarjeta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	contenido.add_child(tarjeta)
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override("separation",10)
+	tarjeta.add_child(fila)
+	var vista := TextureRect.new()
+	var textura: Texture2D = SkinManager.front_texture(str(skin["code"]))
+	if textura != null:
+		var atlas := AtlasTexture.new()
+		atlas.atlas = textura
+		atlas.region = Rect2(0,0,64,64)
+		vista.texture = atlas
+	vista.custom_minimum_size = Vector2(52,52)
+	vista.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	vista.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	vista.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fila.add_child(vista)
+	var detalles := VBoxContainer.new()
+	detalles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detalles.add_child(_label(str(skin["name"]),15,AMBAR))
+	if not bool(skin["available"]):
+		detalles.add_child(_label("No disponible: faltan recursos gráficos.",12,TURQUESA))
+	elif bool(skin["equipped"]):
+		detalles.add_child(_label("En uso",12,TURQUESA))
+	elif bool(skin["owned"]):
+		detalles.add_child(_label("Adquirida · %d créditos" % int(skin["price"]),12,TURQUESA))
+	else:
+		detalles.add_child(_label("Precio: %d créditos" % int(skin["price"]),12,TURQUESA))
+	fila.add_child(detalles)
+	var code := str(skin["code"])
+	var boton: Button
+	if not bool(skin["available"]):
+		boton = _boton("Incompleta",func(): _cerrar(),true)
+		boton.disabled = true
+	elif bool(skin["equipped"]):
+		boton = _boton("En uso",func(): _cerrar(),true)
+		boton.disabled = true
+	elif bool(skin["owned"]):
+		boton = _boton("Equipar",Callable(self,"_equipar_skin").bind(code),true)
+	elif bool(skin["purchasable"]):
+		boton = _boton("Comprar",Callable(self,"_comprar_skin").bind(code),true)
+	else:
+		boton = _boton("No disponible",func(): _cerrar(),true)
+		boton.disabled = true
+	boton.custom_minimum_size.x = 104
+	fila.add_child(boton)
+
+func _comprar_skin(skin_code: String) -> void:
+	await _procesar_compra_skin(skin_code)
+
+func _equipar_skin(skin_code: String) -> void:
+	await _procesar_equipar_skin(skin_code)
+
+func _procesar_compra_skin(skin_code: String) -> void:
+	if _operacion_skin_en_curso:
+		return
+	_operacion_skin_en_curso = true
+	var response: Dictionary = await SkinManager.purchase_skin(skin_code)
+	_operacion_skin_en_curso = false
+	if not bool(response.get("ok", false)):
+		_error_tienda_skin = str(response.get("error", "No se pudo completar la compra."))
+	if modal_activo == "tienda_skins":
+		_abrir("tienda_skins")
+
+func _procesar_equipar_skin(skin_code: String) -> void:
+	if _operacion_skin_en_curso:
+		return
+	_operacion_skin_en_curso = true
+	var response: Dictionary = await SkinManager.equip_skin(skin_code)
+	_operacion_skin_en_curso = false
+	if not bool(response.get("ok", false)):
+		_error_tienda_skin = str(response.get("error", "No se pudo equipar la skin."))
+	if modal_activo == "tienda_skins":
+		_abrir("tienda_skins")
+
 func _cerrar() -> void:
 	modal_activo = ""
 	overlay.hide()
 	get_tree().paused = false
+
+func _actualizar_skin(_skin_code: String = "") -> void:
+	var sprite: AnimatedSprite2D
+	for child in jugador.get_children():
+		if child is AnimatedSprite2D:
+			sprite = child as AnimatedSprite2D
+			break
+	if sprite == null:
+		push_error("No se encontró el AnimatedSprite2D del jugador para aplicar la skin.")
+		return
+	if not SkinManager.apply_to_sprite(sprite):
+		push_error("No se pudo aplicar la skin equipada al jugador.")
+	if not is_instance_valid(retrato_jugador):
+		return
+	var textura: Texture2D = SkinManager.front_texture(SkinManager.equipped_skin)
+	if textura == null:
+		push_error("No se pudo cargar el retrato de la skin equipada.")
+		return
+	var atlas := AtlasTexture.new()
+	atlas.atlas = textura
+	atlas.region = Rect2(0,0,64,64)
+	retrato_jugador.texture = atlas
 
 func _salir() -> void:
 	SupabaseManager.logout()

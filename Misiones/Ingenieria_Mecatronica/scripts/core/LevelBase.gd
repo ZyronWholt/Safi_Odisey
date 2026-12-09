@@ -34,6 +34,7 @@ const FIELD_HEIGHT: int = SCREEN_HEIGHT - FIELD_Y
 # Escala vertical para ajustar el mapa
 const WORLD_SCALE_Y: float = 0.71875
 
+const MAX_LEVEL_POINTS: Array[int] = [500, 400, 600]
 const STEP_POINTS: int = 100
 
 
@@ -678,7 +679,7 @@ func step_done(
 
 func add_score(n: int) -> void:
 
-	score = maxi(0, score + n)
+	score = clampi(score + n, 0, MAX_LEVEL_POINTS[clampi(level_index, 1, MAX_LEVEL_POINTS.size()) - 1])
 
 	hud.set_score(score)
 
