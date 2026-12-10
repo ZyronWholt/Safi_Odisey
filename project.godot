@@ -40,6 +40,7 @@ BiologiaGame="*res://Misiones/Biologia/scripts/autoload/Game.gd"
 BiologiaSfx="*res://Misiones/Biologia/scripts/autoload/Sfx.gd"
 ProgresoAdmin="*res://Misiones/Administracion/Administracion/progreso_admin.gd"
 SkinManager="*res://Scripts/skin_manager.gd"
+GameManager="*uid://b48h2wmu6qehx"
 
 [display]
 

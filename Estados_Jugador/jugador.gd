@@ -60,31 +60,48 @@ func configure_camera_limits() -> void:
 	camera_2d.limit_right = ceili(bounds.end.x)
 	camera_2d.limit_bottom = ceili(bounds.end.y)
 
+
 func _physics_process(_delta: float) -> void:
-	var input_direction = Input.get_vector("Izquierda", "Derecha", "Arriba", "Abajo")
-	
+
+	# BLOQUEAR MOVIMIENTO SOLAMENTE DURANTE EL DIÁLOGO
+	if GameManager.dialogo_activo:
+		velocity = Vector2.ZERO
+		move_and_slide()
+
+		if is_instance_valid(animated_sprite_2d):
+			animated_sprite_2d.stop()
+
+		return
+
+	# MOVIMIENTO NORMAL DEL JUGADOR
+	var input_direction = Input.get_vector(
+		"Izquierda",
+		"Derecha",
+		"Arriba",
+		"Abajo"
+	)
+
 	# Determinar dirección y mapear a nombres de animación
 	if input_direction != Vector2.ZERO:
 		if abs(input_direction.x) > abs(input_direction.y):
-			# Movimiento horizontal
 			if input_direction.x > 0:
-				last_direction = "Lateral_1"  # Derecha
+				last_direction = "Lateral_1"
 			else:
-				last_direction = "Lateral_2"  # Izquierda
+				last_direction = "Lateral_2"
 		else:
-			# Movimiento vertical
 			if input_direction.y > 0:
-				last_direction = "Frontal"  # Abajo
+				last_direction = "Frontal"
 			else:
-				last_direction = "Espalda"  # Arriba
-	
+				last_direction = "Espalda"
+
 	if input_direction != Vector2.ZERO:
 		play_direction_animation()
 	elif is_instance_valid(animated_sprite_2d):
 		animated_sprite_2d.stop()
-			
+
 	velocity = input_direction * speed
 	move_and_slide()
+
 
 func play_direction_animation() -> void:
 	if not is_instance_valid(animated_sprite_2d):

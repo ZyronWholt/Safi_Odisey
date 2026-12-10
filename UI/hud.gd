@@ -507,16 +507,31 @@ func _process(delta: float) -> void:
 		if aviso_restante <= 0: texto_aviso.hide()
 
 func _input(event: InputEvent) -> void:
-	if _eliminacion_en_curso or jugador == null or not (event is InputEventKey) or not event.pressed or event.echo: return
+
+	if GameManager.dialogo_activo:
+		return
+
+	if _eliminacion_en_curso or jugador == null or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+
 	var codigo: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+
 	if codigo == KEY_ESCAPE:
-		if modal_activo.is_empty(): _abrir("pausa")
-		else: _cerrar()
-	elif codigo == KEY_J: _abrir("misiones")
-	elif codigo == KEY_M: _abrir("mapa")
-	elif codigo == KEY_TAB: _abrir("perfil")
+		if modal_activo.is_empty():
+			_abrir("pausa")
+		else:
+			_cerrar()
+	elif codigo == KEY_J:
+		_abrir("misiones")
+	elif codigo == KEY_M:
+		_abrir("mapa")
+	elif codigo == KEY_TAB:
+		_abrir("perfil")
 	elif codigo == KEY_H and modal_activo.is_empty():
 		hud_fijo.visible = not hud_fijo.visible
-		if not hud_fijo.visible: _aviso("H: volver a mostrar la interfaz")
-	else: return
+		if not hud_fijo.visible:
+			_aviso("H: volver a mostrar la interfaz")
+	else:
+		return
+
 	get_viewport().set_input_as_handled()

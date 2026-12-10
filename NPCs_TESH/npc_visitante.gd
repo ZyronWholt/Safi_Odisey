@@ -1,3 +1,4 @@
+
 extends CharacterBody2D
 
 class DialogInputListener:
@@ -9,31 +10,33 @@ class DialogInputListener:
 	var question_field: LineEdit
 
 	func _input(event: InputEvent) -> void:
-		# 1. Cerrar diálogo (Detecta la tecla ESC que configuraste)
+		# Cerrar diálogo
 		if event.is_action_pressed("cerrar_dialogo_npc"):
-			# Si el jugador está escribiendo en el campo de texto, NO cerrar
 			if is_instance_valid(question_field) and question_field.has_focus():
 				return
-			
+
 			get_viewport().set_input_as_handled()
 			close_requested.emit()
+
 			var layer := get_parent()
 			if is_instance_valid(layer):
 				layer.queue_free()
 			return
 
-		# 2. Avanzar página con la tecla ESPACIO
+		# Avanzar página con ESPACIO
 		if event is InputEventKey and event.pressed and not event.echo:
 			if event.keycode == KEY_SPACE:
-				# Si el jugador está escribiendo, el espacio es para el texto, no para avanzar
 				if is_instance_valid(question_field) and question_field.has_focus():
 					return
-				
+
 				get_viewport().set_input_as_handled()
 				next_part_requested.emit()
-				
-# Control autónomo de NPCs en el mapa TESH, sin tocar Zafi, puertas ni interiores
-# Se con
+
+
+# =========================================
+# CONFIGURACIÓN
+# =========================================
+
 const ESCENA_DIALOGO: PackedScene = preload("res://IA/dialogo_npc.tscn")
 
 var id_npc: String = ""
@@ -52,6 +55,7 @@ var jugador_referencia: CharacterBody2D = null
 
 var puede_interactuar: bool = false
 var dialogo_abierto: bool = false
+
 var solicitud_ia: HTTPRequest
 var solicitud_pendiente: bool = false
 
@@ -59,6 +63,7 @@ var capa_interfaz: CanvasLayer = null
 var campo_pregunta: LineEdit = null
 var boton_enviar: Button = null
 var escuchador_dialogo: DialogInputListener = null
+
 var paginas_respuesta: Array[String] = []
 var pagina_actual: int = 0
 var burbuja_oculta_por_fin: bool = false
@@ -68,6 +73,10 @@ var burbuja_oculta_por_fin: bool = false
 @onready var globo: PanelContainer = $Globo
 @onready var mensaje: Label = $Globo/Mensaje
 
+
+# =========================================
+# INICIO
+# =========================================
 
 func _ready() -> void:
 	aplicar_estilo_globo()
@@ -244,10 +253,17 @@ func establecer_interaccion(valor: bool) -> void:
 
 
 # =========================================
-# INTERACCION CON TECLA F
+# INTERACCIÓN CON TECLA F
 # =========================================
 
 func _input(event: InputEvent) -> void:
+
+	# CORRECCIÓN:
+	# Si ya existe un diálogo activo, ningún NPC
+	# puede iniciar otra interacción.
+	if GameManager.dialogo_activo:
+		return
+
 	if event.is_action_pressed("interactuar_npc") and not event.is_echo():
 		if puede_interactuar and not dialogo_abierto:
 			abrir_dialogo()
@@ -256,17 +272,17 @@ func _input(event: InputEvent) -> void:
 
 
 # =========================================
-# CAMPO PEQUEÑO PARA ESCRIBIR
+# ABRIR DIÁLOGO
 # =========================================
 
 func abrir_dialogo() -> void:
-	if dialogo_abierto:
+	if dialogo_abierto or GameManager.dialogo_activo:
 		return
 
+	GameManager.activar_dialogo()
 	dialogo_abierto = true
 	burbuja_oculta_por_fin = false
 
-	# Mostrar el saludo inicial en la burbuja del NPC.
 	mensaje.text = nombre_personaje + ": Hola, ¿en qué puedo ayudarte?"
 	globo.show()
 
@@ -277,10 +293,11 @@ func abrir_dialogo() -> void:
 
 	get_tree().root.add_child(capa_interfaz)
 
-	# Este lector sigue activo aunque el NPC desaparezca del mapa.
+	# Lector de teclado del diálogo.
 	escuchador_dialogo = DialogInputListener.new()
 	escuchador_dialogo.next_part_requested.connect(_avanzar_pagina)
 	escuchador_dialogo.close_requested.connect(_cerrar_dialogo_desde_listener)
+
 	capa_interfaz.add_child(escuchador_dialogo)
 
 	var raiz := Control.new()
@@ -288,7 +305,6 @@ func abrir_dialogo() -> void:
 	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	capa_interfaz.add_child(raiz)
 
-	# Solo una pequeña barra para escribir.
 	var panel := PanelContainer.new()
 
 	panel.anchor_left = 0.15
@@ -308,16 +324,20 @@ func abrir_dialogo() -> void:
 	panel.add_child(fila)
 
 	campo_pregunta = LineEdit.new()
+
 	if is_instance_valid(escuchador_dialogo):
 		escuchador_dialogo.question_field = campo_pregunta
+
 	campo_pregunta.placeholder_text = "Escribe tu pregunta..."
 	campo_pregunta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	campo_pregunta.custom_minimum_size = Vector2(0, 36)
+
 	fila.add_child(campo_pregunta)
 
 	boton_enviar = Button.new()
 	boton_enviar.text = "Enviar"
 	boton_enviar.custom_minimum_size = Vector2(100, 36)
+
 	fila.add_child(boton_enviar)
 
 	boton_enviar.pressed.connect(enviar_pregunta)
@@ -325,6 +345,10 @@ func abrir_dialogo() -> void:
 
 	campo_pregunta.grab_focus()
 
+
+# =========================================
+# AVANZAR PÁGINAS
+# =========================================
 
 func _avanzar_pagina() -> void:
 	if not dialogo_abierto or solicitud_pendiente:
@@ -337,7 +361,6 @@ func _avanzar_pagina() -> void:
 		pagina_actual += 1
 		_mostrar_pagina_actual()
 	else:
-		# Al terminar la última página, ocultar el panel completo.
 		mensaje.text = ""
 		burbuja_oculta_por_fin = true
 		globo.hide()
@@ -393,12 +416,17 @@ func enviar_pregunta(_texto: String = "") -> void:
 		return
 
 	solicitud_pendiente = true
+
 	if is_instance_valid(boton_enviar):
 		boton_enviar.disabled = true
 
 	campo_pregunta.clear()
 	campo_pregunta.release_focus()
 
+
+# =========================================
+# RECIBIR RESPUESTA DE IA
+# =========================================
 
 func _al_recibir_respuesta(
 	resultado: int,
@@ -421,8 +449,10 @@ func _al_recibir_respuesta(
 
 	if codigo != 200:
 		var detalle := "Error del servidor: " + str(codigo)
+
 		if datos is Dictionary:
 			detalle = str(datos.get("detail", detalle))
+
 		mostrar_respuesta(detalle)
 		print("Respuesta HTTP: ", texto_respuesta)
 		return
@@ -443,20 +473,20 @@ func _al_recibir_respuesta(
 
 
 # =========================================
-# RESPUESTA EN BURBUJA SOBRE EL NPC
+# RESPUESTA EN BURBUJA
 # =========================================
 
 func mostrar_respuesta(texto: String) -> void:
 	if not is_instance_valid(globo) or not is_instance_valid(mensaje):
 		return
 
-	# Una nueva respuesta vuelve a mostrar la burbuja.
 	burbuja_oculta_por_fin = false
 
-	# Quitar marcas Markdown para que no aparezcan asteriscos en la burbuja.
 	var texto_limpio := texto.replace("**", "").replace("*", "")
+
 	paginas_respuesta = _dividir_en_paginas(texto_limpio, 150)
 	pagina_actual = 0
+
 	_mostrar_pagina_actual()
 	globo.show()
 
@@ -465,7 +495,6 @@ func _dividir_en_paginas(texto: String, _max_caracteres: int) -> Array[String]:
 	var resultado: Array[String] = []
 	var limpio := texto.replace("\r", "").strip_edges()
 
-	# Si la IA escribió varios puntos en una sola línea, separarlos por su numeración.
 	var regex_numeracion := RegEx.new()
 	regex_numeracion.compile("\\s+(?=\\d+[:.)]\\s)")
 	limpio = regex_numeracion.sub(limpio, "\n", true)
@@ -499,16 +528,19 @@ func _dividir_en_paginas(texto: String, _max_caracteres: int) -> Array[String]:
 			if regex_inicio.search(parte):
 				if not punto_actual.is_empty():
 					resultado.append(punto_actual.strip_edges())
+
 				punto_actual = parte
+
 			elif not punto_actual.is_empty():
 				punto_actual += " " + parte
 
 		if not punto_actual.is_empty():
 			resultado.append(punto_actual.strip_edges())
+
 	else:
-		# En respuestas sin numeración, avanzar por oración completa.
 		var regex_oraciones := RegEx.new()
-		regex_oraciones.compile("[^.!?]+[.!?]+|[^.!?]+$")
+		regex_oraciones.compile("[^.!?]+[.!?]+|[^.!?]+")
+
 		var oraciones: Array[RegExMatch] = regex_oraciones.search_all(limpio)
 
 		for oracion: RegExMatch in oraciones:
@@ -520,12 +552,11 @@ func _dividir_en_paginas(texto: String, _max_caracteres: int) -> Array[String]:
 	if resultado.is_empty():
 		resultado.append(limpio)
 
-	# Los puntos largos se reparten en partes por palabras.
 	var fragmentos: Array[String] = []
 	var maximo_caracteres: int = 105
 
 	for elemento: String in resultado:
-		var palabras: PackedStringArray = elemento.split(" ", false)
+		var palabras: PackedStringArray = elemento.split(" ")
 		var fragmento: String = ""
 
 		for indice in range(palabras.size()):
@@ -533,8 +564,10 @@ func _dividir_en_paginas(texto: String, _max_caracteres: int) -> Array[String]:
 
 			if fragmento.is_empty():
 				fragmento = palabra
+
 			elif fragmento.length() + palabra.length() + 1 <= maximo_caracteres:
 				fragmento += " " + palabra
+
 			else:
 				var palabras_restantes: int = palabras.size() - indice
 
@@ -548,11 +581,10 @@ func _dividir_en_paginas(texto: String, _max_caracteres: int) -> Array[String]:
 		if not fragmento.is_empty():
 			fragmentos.append(fragmento)
 
-	# Evitar que una sola palabra quede aislada en una página.
 	if fragmentos.size() >= 2:
 		var ultima: String = fragmentos[fragmentos.size() - 1]
 
-		if ultima.split(" ", false).size() == 1:
+		if ultima.split(" ").size() == 1:
 			fragmentos[fragmentos.size() - 2] += " " + ultima
 			fragmentos.remove_at(fragmentos.size() - 1)
 
@@ -564,6 +596,7 @@ func _mostrar_pagina_actual() -> void:
 		return
 
 	var contenido: String = paginas_respuesta[pagina_actual]
+
 	mensaje.text = contenido
 	mensaje.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
@@ -572,12 +605,15 @@ func _mostrar_pagina_actual() -> void:
 
 
 # =========================================
-# CERRAR CONVERSACION
+# CERRAR CONVERSACIÓN
 # =========================================
 
 func cerrar_dialogo() -> void:
 	if not dialogo_abierto:
 		return
+
+	# Liberar el bloqueo global.
+	GameManager.desactivar_dialogo()
 
 	dialogo_abierto = false
 	burbuja_oculta_por_fin = false
@@ -589,13 +625,12 @@ func cerrar_dialogo() -> void:
 	escuchador_dialogo = null
 	campo_pregunta = null
 	boton_enviar = null
+
 	paginas_respuesta.clear()
 	pagina_actual = 0
 
-	# Recuperar comentario original.
 	mensaje.text = comentario
 
-	# El manager volverá a mostrarlo si sigue siendo el NPC más cercano.
 	globo.visible = puede_interactuar
 
 
@@ -622,20 +657,20 @@ func obtener_especialidad() -> String:
 	return "Vida universitaria"
 
 
+# =========================================
+# ESTILO DEL GLOBO
+# =========================================
+
 func aplicar_estilo_globo() -> void:
 	var estilo := StyleBoxFlat.new()
 
-	# Fondo igual al panel de SAFI.
 	estilo.bg_color = Color("#142D38")
 
-	# Borde turquesa.
 	estilo.border_color = Color("#6BBDB3")
 	estilo.set_border_width_all(2)
 
-	# Esquinas redondeadas.
 	estilo.set_corner_radius_all(7)
 
-	# Márgenes interiores.
 	estilo.content_margin_left = 12
 	estilo.content_margin_right = 12
 	estilo.content_margin_top = 8
@@ -643,7 +678,6 @@ func aplicar_estilo_globo() -> void:
 
 	globo.add_theme_stylebox_override("panel", estilo)
 
-	# Texto claro.
 	mensaje.add_theme_color_override(
 		"font_color",
 		Color("#F2F5F3")
