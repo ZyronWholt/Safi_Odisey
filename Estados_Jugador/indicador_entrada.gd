@@ -45,6 +45,8 @@ func configurar(nombre: String, texto_interaccion: String = "") -> void:
 		_texto_aviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_aviso.add_child(_texto_aviso)
 		_aviso.hide()
+		GameManager.dialogo_iniciado.connect(_actualizar_aviso)
+		GameManager.dialogo_cerrado.connect(_actualizar_aviso)
 
 	queue_redraw()
 
@@ -52,10 +54,12 @@ func configurar(nombre: String, texto_interaccion: String = "") -> void:
 func set_cercano(cercano: bool) -> void:
 	_cercano = cercano
 
-	if is_instance_valid(_aviso):
-		_aviso.visible = cercano
-
+	_actualizar_aviso()
 	queue_redraw()
+
+func _actualizar_aviso() -> void:
+	if is_instance_valid(_aviso):
+		_aviso.visible = _cercano and not GameManager.dialogo_activo
 
 
 func set_texto_interaccion(texto: String) -> void:

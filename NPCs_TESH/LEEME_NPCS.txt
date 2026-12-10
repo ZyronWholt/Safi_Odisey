@@ -6,6 +6,8 @@ El gestor utiliza Capa_2_Pisos y Escaleras del campus. Los visitantes
 conservan colisiones con obstáculos, excepciones de colisión con el jugador
 y otros visitantes, y comentarios de proximidad.
 
-Integración: el parche agrega este directorio y el nodo NPCs_Aleatorios
-en Mapa_TESH/mapa_tesh.tscn. No cambia la geometría, la UI, los autoloads,
-el login, el jugador ni las misiones. Se debe probar en Godot antes del commit.
+Al acercarse al visitante más próximo aparece el indicador F1. La misma tecla
+abre y cierra el chat, incluso mientras se escribe; durante la conversación
+se oculta el HUD y se recupera su estado anterior al cerrar.
+
+Integración: el nodo NPCs_Aleatorios está en Mapa_TESH/mapa_tesh.tscn.

@@ -5,24 +5,10 @@ class DialogInputListener:
 	extends Node
 
 	signal next_part_requested
-	signal close_requested
 
 	var question_field: LineEdit
 
 	func _input(event: InputEvent) -> void:
-		# Cerrar diálogo
-		if event.is_action_pressed("cerrar_dialogo_npc"):
-			if is_instance_valid(question_field) and question_field.has_focus():
-				return
-
-			get_viewport().set_input_as_handled()
-			close_requested.emit()
-
-			var layer := get_parent()
-			if is_instance_valid(layer):
-				layer.queue_free()
-			return
-
 		# Avanzar página con ESPACIO
 		if event is InputEventKey and event.pressed and not event.echo:
 			if event.keycode == KEY_SPACE:
@@ -72,6 +58,7 @@ var burbuja_oculta_por_fin: bool = false
 @onready var imagen: AnimatedSprite2D = $AnimatedSprite2D
 @onready var globo: PanelContainer = $Globo
 @onready var mensaje: Label = $Globo/Mensaje
+@onready var indicador_interaccion: PanelContainer = $IndicadorInteraccion
 
 
 # =========================================
@@ -80,12 +67,23 @@ var burbuja_oculta_por_fin: bool = false
 
 func _ready() -> void:
 	aplicar_estilo_globo()
+	var estilo_indicador := StyleBoxFlat.new()
+	estilo_indicador.bg_color = Color("#103a2e")
+	estilo_indicador.border_color = Color("#8bbf9a")
+	estilo_indicador.set_border_width_all(2)
+	estilo_indicador.set_corner_radius_all(6)
+	indicador_interaccion.add_theme_stylebox_override("panel", estilo_indicador)
+	$IndicadorInteraccion/Tecla.add_theme_color_override("font_color", Color("#fff8e7"))
 
 	solicitud_ia = HTTPRequest.new()
 	solicitud_ia.timeout = 180.0
 	add_child(solicitud_ia)
 
 	solicitud_ia.request_completed.connect(_al_recibir_respuesta)
+
+func _exit_tree() -> void:
+	if dialogo_abierto:
+		cerrar_dialogo()
 
 
 func enlazar_jugador(nuevo_jugador: CharacterBody2D) -> void:
@@ -160,6 +158,11 @@ func configurar(datos: Dictionary, caminos: Array) -> void:
 # =========================================
 
 func _physics_process(delta: float) -> void:
+	if dialogo_abierto:
+		velocity = Vector2.ZERO
+		imagen.stop()
+		return
+
 	vida_restante -= delta
 	tiempo_direccion -= delta
 
@@ -245,30 +248,33 @@ func mostrar_globo(mostrar: bool) -> void:
 	if dialogo_abierto:
 		globo.visible = not burbuja_oculta_por_fin
 	else:
-		globo.visible = mostrar
+		globo.visible = mostrar and not GameManager.dialogo_activo
 
 
 func establecer_interaccion(valor: bool) -> void:
 	puede_interactuar = valor
+	indicador_interaccion.visible = valor and not GameManager.dialogo_activo
 
 
 # =========================================
-# INTERACCIÓN CON TECLA F
+# INTERACCIÓN CON TECLA F1
 # =========================================
 
 func _input(event: InputEvent) -> void:
-
-	# CORRECCIÓN:
-	# Si ya existe un diálogo activo, ningún NPC
-	# puede iniciar otra interacción.
-	if GameManager.dialogo_activo:
+	if dialogo_abierto and event.is_action_pressed("Entrar"):
+		if not is_instance_valid(campo_pregunta) or not campo_pregunta.has_focus():
+			get_viewport().set_input_as_handled()
 		return
 
-	if event.is_action_pressed("interactuar_npc") and not event.is_echo():
-		if puede_interactuar and not dialogo_abierto:
-			abrir_dialogo()
-			get_viewport().set_input_as_handled()
-			return
+	if not event.is_action_pressed("interactuar_npc") or event.is_echo():
+		return
+
+	if dialogo_abierto:
+		get_viewport().set_input_as_handled()
+		cerrar_dialogo()
+	elif puede_interactuar and not GameManager.dialogo_activo:
+		get_viewport().set_input_as_handled()
+		abrir_dialogo()
 
 
 # =========================================
@@ -282,6 +288,7 @@ func abrir_dialogo() -> void:
 	GameManager.activar_dialogo()
 	dialogo_abierto = true
 	burbuja_oculta_por_fin = false
+	indicador_interaccion.hide()
 
 	mensaje.text = nombre_personaje + ": Hola, ¿en qué puedo ayudarte?"
 	globo.show()
@@ -296,7 +303,6 @@ func abrir_dialogo() -> void:
 	# Lector de teclado del diálogo.
 	escuchador_dialogo = DialogInputListener.new()
 	escuchador_dialogo.next_part_requested.connect(_avanzar_pagina)
-	escuchador_dialogo.close_requested.connect(_cerrar_dialogo_desde_listener)
 
 	capa_interfaz.add_child(escuchador_dialogo)
 
@@ -339,6 +345,10 @@ func abrir_dialogo() -> void:
 	boton_enviar.custom_minimum_size = Vector2(100, 36)
 
 	fila.add_child(boton_enviar)
+	var ayuda_cerrar := Label.new()
+	ayuda_cerrar.text = "F1: cerrar"
+	ayuda_cerrar.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	fila.add_child(ayuda_cerrar)
 
 	boton_enviar.pressed.connect(enviar_pregunta)
 	campo_pregunta.text_submitted.connect(enviar_pregunta)
@@ -367,11 +377,6 @@ func _avanzar_pagina() -> void:
 
 		paginas_respuesta.clear()
 		pagina_actual = 0
-
-
-func _cerrar_dialogo_desde_listener() -> void:
-	if dialogo_abierto:
-		cerrar_dialogo()
 
 
 # =========================================
@@ -617,6 +622,9 @@ func cerrar_dialogo() -> void:
 
 	dialogo_abierto = false
 	burbuja_oculta_por_fin = false
+	if solicitud_pendiente:
+		solicitud_ia.cancel_request()
+		solicitud_pendiente = false
 
 	if is_instance_valid(capa_interfaz):
 		capa_interfaz.queue_free()
@@ -632,6 +640,7 @@ func cerrar_dialogo() -> void:
 	mensaje.text = comentario
 
 	globo.visible = puede_interactuar
+	indicador_interaccion.visible = puede_interactuar
 
 
 # =========================================

@@ -37,6 +37,7 @@ var aviso_restante: float = 0.0
 var _eliminacion_en_curso := false
 var _operacion_skin_en_curso := false
 var _error_tienda_skin := ""
+var _interfaz_visible_antes_dialogo := true
 
 func _ready() -> void:
 	jugador = get_parent().get_node_or_null("Objetos_YSort/Jugador") as CharacterBody2D
@@ -51,6 +52,10 @@ func _ready() -> void:
 	hud_fijo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_construir_hud()
 	_construir_modal()
+	GameManager.dialogo_iniciado.connect(_ocultar_por_dialogo)
+	GameManager.dialogo_cerrado.connect(_restaurar_tras_dialogo)
+	if GameManager.dialogo_activo:
+		_ocultar_por_dialogo()
 	SkinManager.skin_changed.connect(_actualizar_skin)
 	_actualizar()
 	var resultado_perfil: Dictionary = await Progreso.activar_perfil()
@@ -61,6 +66,13 @@ func _ready() -> void:
 	var resultado_skins: Dictionary = await SkinManager.load_state()
 	if not bool(resultado_skins.get("ok", false)):
 		_aviso("No se pudieron cargar las skins: " + str(resultado_skins.get("error", "Error desconocido.")))
+
+func _ocultar_por_dialogo() -> void:
+	_interfaz_visible_antes_dialogo = interfaz.visible
+	interfaz.hide()
+
+func _restaurar_tras_dialogo() -> void:
+	interfaz.visible = _interfaz_visible_antes_dialogo
 
 func _estilo(color: Color, borde: Color = BORDE, ancho: int = 2, compacto: bool = false) -> StyleBoxFlat:
 	var st := StyleBoxFlat.new()
@@ -266,7 +278,7 @@ func _abrir(tipo: String) -> void:
 			_texto("CUENTA",11,TURQUESA)
 			_accion("Cerrar sesión",func(): _abrir("salir"),"salida")
 			_accion("Eliminar cuenta",func(): _abrir("eliminar_cuenta"),"peligro")
-			_texto("Controles: WASD mover · E interactuar · J misiones · M mapa · TAB perfil · H mostrar/ocultar HUD.",13,TURQUESA)
+			_texto("Controles: WASD mover · E entrar · F1 hablar/cerrar chat NPC · J misiones · M mapa · TAB perfil · H mostrar/ocultar HUD.",13,TURQUESA)
 		"misiones":
 			titulo_modal.text = "MISIONES"
 			_texto("Consulta las actividades en los edificios del campus.",18,AMBAR)
@@ -335,7 +347,6 @@ func _mostrar_tienda_skins() -> void:
 		_accion("Reintentar",func(): _abrir("tienda_skins"))
 		return
 	_texto("Saldo: %d créditos" % Progreso.monedas,18,AMBAR)
-	_texto("Máximo teórico: 13.740 créditos con puntuación perfecta en los 29 niveles. Cada nivel acredita solo el primer intento.",13,TURQUESA)
 	if not _error_tienda_skin.is_empty():
 		_texto(_error_tienda_skin,14,AMBAR)
 		_error_tienda_skin = ""

@@ -44,11 +44,16 @@ func _ready() -> void:
 	texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	aviso.add_child(texto)
 	aviso.hide()
+	GameManager.dialogo_iniciado.connect(_actualizar_aviso)
+	GameManager.dialogo_cerrado.connect(_actualizar_aviso)
+
+func _actualizar_aviso() -> void:
+	aviso.visible = dentro and not GameManager.dialogo_activo
 
 func _entrada(cuerpo: Node2D) -> void:
 	if cuerpo != jugador: return
 	dentro = true
-	aviso.show()
+	_actualizar_aviso()
 	indicador.set_cercano(true)
 
 func _salida(cuerpo: Node2D) -> void:
