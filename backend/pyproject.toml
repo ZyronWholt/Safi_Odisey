@@ -1,0 +1,17 @@
+[tool.poetry]
+name = "safi-backend"
+version = "0.1.0"
+description = "Backend IA para Safi_Odisey"
+authors = ["maytetorres15-wq"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.10"
+fastapi = "0.115.0"
+uvicorn = "0.30.6"
+requests = "2.32.3"
+pydantic = "2.9.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

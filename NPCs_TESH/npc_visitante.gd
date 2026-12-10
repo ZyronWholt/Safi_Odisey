@@ -9,18 +9,26 @@ class DialogInputListener:
 	var question_field: LineEdit
 
 	func _input(event: InputEvent) -> void:
-		if event is InputEventKey and event.pressed and not event.echo:
-			if event.keycode == KEY_Q:
-				get_viewport().set_input_as_handled()
-				close_requested.emit()
-				var layer := get_parent()
-				if is_instance_valid(layer):
-					layer.queue_free()
+		# 1. Cerrar diálogo (Detecta la tecla ESC que configuraste)
+		if event.is_action_pressed("cerrar_dialogo_npc"):
+			# Si el jugador está escribiendo en el campo de texto, NO cerrar
+			if is_instance_valid(question_field) and question_field.has_focus():
 				return
+			
+			get_viewport().set_input_as_handled()
+			close_requested.emit()
+			var layer := get_parent()
+			if is_instance_valid(layer):
+				layer.queue_free()
+			return
 
+		# 2. Avanzar página con la tecla ESPACIO
+		if event is InputEventKey and event.pressed and not event.echo:
 			if event.keycode == KEY_SPACE:
+				# Si el jugador está escribiendo, el espacio es para el texto, no para avanzar
 				if is_instance_valid(question_field) and question_field.has_focus():
 					return
+				
 				get_viewport().set_input_as_handled()
 				next_part_requested.emit()
 				
@@ -373,7 +381,7 @@ func enviar_pregunta(_texto: String = "") -> void:
 	mostrar_respuesta("Estoy pensando en tu pregunta...")
 
 	var error := solicitud_ia.request(
-		"http://127.0.0.1:8000/dialogo",
+		"https://safi-backend-pkhw.onrender.com/dialogo",
 		encabezados,
 		HTTPClient.METHOD_POST,
 		cuerpo

@@ -1,24 +1,22 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://bgf8hknvakvpt"]
 
-[ext_resource type="Script" path="res://NPCs_TESH/npc_visitante.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://muks4n57qc7g" path="res://NPCs_TESH/npc_visitante.gd" id="1_script"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_npc"]
 radius = 9.0
 height = 26.0
 
-[node name="NPC_Visitante" type="CharacterBody2D"]
-collision_layer = 1
-collision_mask = 1
+[node name="NPC_Visitante" type="CharacterBody2D" unique_id=872076050]
 script = ExtResource("1_script")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1925751289]
 texture_filter = 1
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=284215927]
 position = Vector2(0, 14)
 shape = SubResource("CapsuleShape2D_npc")
 
-[node name="Globo" type="PanelContainer" parent="."]
+[node name="Globo" type="PanelContainer" parent="." unique_id=1895211953]
 visible = false
 z_index = 10
 offset_left = -108.0
@@ -27,10 +25,12 @@ offset_right = 108.0
 offset_bottom = -45.0
 mouse_filter = 2
 
-[node name="Mensaje" type="Label" parent="Globo"]
+[node name="Mensaje" type="Label" parent="Globo" unique_id=87332637]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 text = "Comentario del TESH"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=779822727]
