@@ -493,9 +493,20 @@ func update_display_name(display_name: String) -> Dictionary:
 		HTTPClient.METHOD_PATCH,
 		{"display_name":nombre}
 	)
-	if bool(response.get("ok", false)):
-		player_progress_changed.emit()
-	return response
+	if not bool(response.get("ok", false)):
+		return response
+	if not is_logged_in or str(current_user.get("id", "")) != user_id:
+		return {"ok":false, "error":"La sesión cambió mientras se actualizaba el nombre."}
+	var perfil: Dictionary = await get_player_dashboard()
+	if not bool(perfil.get("ok", false)):
+		return perfil
+	if not is_logged_in or str(current_user.get("id", "")) != user_id:
+		return {"ok":false, "error":"La sesión cambió mientras se verificaba el nombre."}
+	var datos: Dictionary = perfil.get("data", {})
+	if str(datos.get("display_name", "")) != nombre:
+		return {"ok":false, "error":"No se pudo confirmar el cambio de nombre en el perfil."}
+	player_progress_changed.emit()
+	return {"ok":true, "data":datos}
 
 func delete_account() -> Dictionary:
 	if not is_logged_in or str(current_user.get("id", "")).is_empty():

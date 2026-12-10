@@ -9,7 +9,7 @@ import requests
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 # =========================================
 # CONFIGURACIÓN
@@ -96,9 +96,9 @@ def obtener_especialidad(npc_id: str) -> str:
     return "Vida universitaria"
 
 
-def construir_prompt_sistema(npc_id: str) -> str:
+def construir_prompt_sistema(npc_id: str, nombre_npc: str | None = None) -> str:
     datos = obtener_datos_npc(npc_id)
-    nombre = datos.get("nombre", npc_id.replace("_", " "))
+    nombre = nombre_npc if nombre_npc is not None else datos.get("nombre", npc_id.replace("_", " "))
     especialidad = datos.get("especialidad", obtener_especialidad(npc_id))
     personalidad = datos.get("personalidad", datos.get("comentario", ""))
 
@@ -125,6 +125,11 @@ def construir_prompt_sistema(npc_id: str) -> str:
 class DialogoRequest(BaseModel):
     npc_id: str
     mensaje: str
+    nombre_npc: str | None = Field(
+        default=None,
+        max_length=40,
+        pattern=r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?: [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*$",
+    )
 
 
 # =========================================
@@ -143,7 +148,7 @@ def dialogo(req: DialogoRequest):
     payload = {
         "model": MODELO,
         "messages": [
-            {"role": "system", "content": construir_prompt_sistema(req.npc_id)},
+            {"role": "system", "content": construir_prompt_sistema(req.npc_id, req.nombre_npc)},
             {"role": "user", "content": req.mensaje}
         ],
         "temperature": 0.7,

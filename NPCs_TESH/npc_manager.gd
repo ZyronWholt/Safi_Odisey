@@ -4,6 +4,11 @@ extends Node2D
 
 const ESCENA_NPC: PackedScene = preload("res://NPCs_TESH/npc_visitante.tscn")
 const ARCHIVO_NPCS: String = "res://NPCs_TESH/catalogo_npc.json"
+const NOMBRES := [
+	"Ana", "Andrés", "Camila", "Carlos", "Daniel", "Daniela", "Diego", "Elena",
+	"Emiliano", "Fernanda", "Gabriel", "Isabel", "Javier", "Jimena", "José",
+	"Lucía", "Luis", "Mariana", "Mateo", "Paola", "Sofía", "Valeria", "Victoria"
+]
 
 @export var maximo_visibles: int = 4
 @export var segundos_entre_apariciones: float = 8.0
@@ -109,7 +114,9 @@ func crear_npc_aleatorio() -> void:
 		return
 	objetos.add_child(npc)
 	npc.global_position = posicion
-	npc.call("configurar", elegido, otros_caminos)
+	var datos_instancia := elegido.duplicate()
+	datos_instancia["nombre"] = elegir_nombre()
+	npc.call("configurar", datos_instancia, otros_caminos)
 	# El jugador y los NPC no deben empujarse ni arrastrarse entre sí.
 	# Se siguen respetando las colisiones con las construcciones y obstáculos.
 	if jugador != null:
@@ -123,6 +130,15 @@ func crear_npc_aleatorio() -> void:
 			otro_cuerpo.add_collision_exception_with(npc)
 	activos.append(npc)
 	numero_apariciones += 1
+
+func elegir_nombre() -> String:
+	var disponibles: Array = NOMBRES.duplicate()
+	for npc in activos:
+		if is_instance_valid(npc):
+			disponibles.erase(str(npc.get("nombre_personaje")))
+	if disponibles.is_empty():
+		disponibles = NOMBRES.duplicate()
+	return str(disponibles[azar.randi_range(0, disponibles.size() - 1)])
 
 func buscar_punto_de_aparicion() -> Vector2:
 	if jugador == null or otros_caminos.is_empty():

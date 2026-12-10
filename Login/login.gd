@@ -7,8 +7,13 @@ extends Control
 @onready var btn_forgot_password: Button = $btn_forgot_password
 
 const MAP_SCENE_PATH := "res://Mapa_TESH/mapa_tesh.tscn"
+const ESTILO_BOTONES = preload("res://Login/estilo_botones.gd")
 
 func _ready() -> void:
+	ESTILO_BOTONES.configurar(btn_login, "Iniciar sesión", "principal")
+	ESTILO_BOTONES.configurar(btn_forgot_password, "Recuperar cuenta", "ayuda")
+	ESTILO_BOTONES.configurar($btn_google_login, "Continuar con Google", "google")
+	ESTILO_BOTONES.configurar($btn_go_to_register, "Crear cuenta", "registro")
 	SupabaseManager.login_succeeded.connect(_on_login_ok)
 	SupabaseManager.login_failed.connect(_on_login_fail)
 	SupabaseManager.password_recovery_succeeded.connect(_on_password_recovery_succeeded)

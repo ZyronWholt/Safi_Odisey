@@ -9,6 +9,7 @@ var perfil_activo := ""
 var nombre_jugador := "SAFI"
 var segundos_totales: float = 0.0
 var volumen_musica: float = 1.0
+var _volumen_antes_silenciar: float = 1.0
 var monedas: int = 0
 var experiencia: int = 0
 var estrellas_totales: int = 0
@@ -17,6 +18,7 @@ var _playtime_heartbeat_elapsed := 0.0
 var _playtime_heartbeat_in_flight := false
 var _playtime_error_reported := false
 var _position_save_elapsed := 0.0
+var _perfil_actualizacion_revision := 0
 
 func _ready() -> void:
 	var indice := AudioServer.get_bus_index("Musica")
@@ -27,6 +29,7 @@ func _ready() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load("user://safi_audio.cfg") == OK:
 		volumen_musica = clampf(float(cfg.get_value("audio","musica",1.0)),0.0,1.0)
+		_volumen_antes_silenciar = clampf(float(cfg.get_value("audio","volumen_antes_silenciar",1.0)),0.01,1.0)
 	aplicar_volumen(volumen_musica, false)
 	SupabaseManager.logged_out.connect(_al_salir)
 	SupabaseManager.player_progress_changed.connect(_actualizar_perfil)
@@ -66,9 +69,11 @@ func activar_perfil() -> Dictionary:
 func _actualizar_perfil() -> void:
 	if perfil_activo.is_empty():
 		return
+	_perfil_actualizacion_revision += 1
+	var revision := _perfil_actualizacion_revision
 	var perfil_solicitado := perfil_activo
 	var response: Dictionary = await SupabaseManager.get_player_dashboard()
-	if perfil_activo != perfil_solicitado or str(SupabaseManager.current_user.get("id", "")) != perfil_solicitado:
+	if revision != _perfil_actualizacion_revision or perfil_activo != perfil_solicitado or str(SupabaseManager.current_user.get("id", "")) != perfil_solicitado:
 		return
 	if not bool(response.get("ok", false)):
 		push_error("No se pudo actualizar el perfil desde Supabase: " + str(response.get("error", "Error desconocido.")))
@@ -83,7 +88,20 @@ func _actualizar_perfil() -> void:
 	estrellas_totales = int(perfil.get("total_stars", 0))
 	nivel = int(perfil.get("level", 1))
 
+func cambiar_nombre(nombre: String) -> Dictionary:
+	var perfil_solicitado := perfil_activo
+	if perfil_solicitado.is_empty():
+		return {"ok":false, "error":"Se requiere un perfil activo para cambiar el nombre."}
+	var response: Dictionary = await SupabaseManager.update_display_name(nombre)
+	if perfil_activo != perfil_solicitado or str(SupabaseManager.current_user.get("id", "")) != perfil_solicitado:
+		return {"ok":false, "error":"La sesión cambió mientras se actualizaba el nombre."}
+	if bool(response.get("ok", false)):
+		var perfil: Dictionary = response.get("data", {})
+		nombre_jugador = str(perfil.get("display_name", ""))
+	return response
+
 func _al_salir() -> void:
+	_perfil_actualizacion_revision += 1
 	perfil_activo = ""
 	nombre_jugador = "SAFI"
 	monedas = 0
@@ -134,6 +152,8 @@ func _send_playtime_heartbeat() -> void:
 
 func aplicar_volumen(valor: float, persistir: bool = true) -> void:
 	volumen_musica = clampf(valor,0.0,1.0)
+	if volumen_musica > 0.001:
+		_volumen_antes_silenciar = volumen_musica
 	var indice := AudioServer.get_bus_index("Musica")
 	if indice >= 0:
 		AudioServer.set_bus_mute(indice, volumen_musica <= 0.001)
@@ -141,7 +161,13 @@ func aplicar_volumen(valor: float, persistir: bool = true) -> void:
 	if persistir:
 		var cfg := ConfigFile.new()
 		cfg.set_value("audio","musica",volumen_musica)
-		cfg.save("user://safi_audio.cfg")
+		cfg.set_value("audio","volumen_antes_silenciar",_volumen_antes_silenciar)
+		var error := cfg.save("user://safi_audio.cfg")
+		if error != OK:
+			push_warning("No se pudo guardar la configuración de música: %d." % error)
+
+func alternar_musica() -> void:
+	aplicar_volumen(0.0 if volumen_musica > 0.001 else _volumen_antes_silenciar)
 
 func escala_campus() -> void:
 	get_tree().root.content_scale_size = Vector2i(960,540)

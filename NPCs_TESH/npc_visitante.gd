@@ -400,6 +400,7 @@ func enviar_pregunta(_texto: String = "") -> void:
 
 	var datos := {
 		"npc_id": id_npc,
+		"nombre_npc": nombre_personaje,
 		"mensaje": texto
 	}
 

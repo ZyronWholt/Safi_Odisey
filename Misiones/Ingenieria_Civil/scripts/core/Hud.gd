@@ -506,11 +506,37 @@ func show_result(win: bool, info: Dictionary) -> void:
 		msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		p.add_child(msg)
 
-	var retry: Button = UiKit.button("Reintentar", Vector2(220, 48), 19)
+	var aviso_guardado: Label
+	if win and not bool(info["saved"]):
+		aviso_guardado = UiKit.label("Resultado sin guardar. Reintenta la sincronización.", 15, UiKit.C_BAD)
+		aviso_guardado.position = Vector2(40, 320)
+		aviso_guardado.size = Vector2(560, 24)
+		aviso_guardado.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		p.add_child(aviso_guardado)
+
+	var retry: Button = UiKit.button(
+		"Guardar de nuevo" if win and not bool(info["saved"]) else "Reintentar",
+		Vector2(220, 48), 19
+	)
 	retry.position = Vector2(70, 350)
 	retry.pressed.connect(
 		func():
-			CivilGame.start_level(int(level.level_index))
+			if win and not bool(info["saved"]):
+				retry.disabled = true
+				var saved: bool = await CivilGame.complete_level(
+					int(level.level_index), int(info["stars"]), int(info["total"]),
+					int(info["mistakes"]), int(info["duration_seconds"])
+				)
+				if not is_instance_valid(retry):
+					return
+				retry.disabled = false
+				if saved:
+					info["saved"] = true
+					aviso_guardado.text = "Resultado guardado."
+					aviso_guardado.add_theme_color_override("font_color", UiKit.C_GOOD)
+					retry.text = "Reintentar"
+			else:
+				CivilGame.start_level(int(level.level_index))
 	)
 	p.add_child(retry)
 	first = retry

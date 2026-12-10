@@ -102,6 +102,12 @@ func _crear_vista_mapa() -> void:
 			_vista_mapa = null
 			return
 
+		if fuente == capas_principales:
+			var sombras := copia.get_node_or_null("SombrasDiurnas")
+			if sombras != null:
+				copia.remove_child(sombras)
+				sombras.free()
+
 		if fuente.name == "Objetos_YSort":
 			var jugador_copia := copia.get_node_or_null("Jugador")
 
@@ -127,6 +133,9 @@ func _crear_vista_mapa() -> void:
 
 
 func _recoger_capas(nodo: Node, capas: Array[TileMapLayer]) -> void:
+	if nodo.name == "SombrasDiurnas":
+		return
+
 	var capa := nodo as TileMapLayer
 
 	if capa != null:
@@ -147,7 +156,7 @@ func _posicion(p: Vector2, area: Rect2) -> Vector2:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("1f3d2c"))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("142f27"))
 
 	if _vista_mapa == null or _extension.x <= 0.0 or _extension.y <= 0.0:
 		return
@@ -159,5 +168,5 @@ func _draw() -> void:
 
 	if is_instance_valid(jugador):
 		var pos := _posicion(jugador.global_position, area)
-		draw_circle(pos, 5.5, Color("14291d"))
-		draw_circle(pos, 3.6, Color("a4d7b5"))
+		draw_circle(pos, 6.0, Color("102b25"))
+		draw_circle(pos, 4.0, Color("d7f0d9"))

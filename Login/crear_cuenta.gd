@@ -9,8 +9,12 @@ extends Control
 @onready var btn_google_register: Button = $btn_register_google
 
 const LOGIN_SCENE_PATH := "res://Login/login.tscn"
+const ESTILO_BOTONES = preload("res://Login/estilo_botones.gd")
 
 func _ready() -> void:
+	ESTILO_BOTONES.configurar(btn_register, "Crear cuenta", "principal")
+	ESTILO_BOTONES.configurar(btn_google_register, "Registrarse con Google", "google")
+	ESTILO_BOTONES.configurar($btn_go_to_login, "Volver", "volver")
 	SupabaseManager.register_succeeded.connect(_on_register_succeeded)
 	SupabaseManager.register_failed.connect(_on_register_failed)
 	SupabaseManager.google_registration_succeeded.connect(_on_google_registration_succeeded)

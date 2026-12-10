@@ -14,6 +14,16 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_login")
 
+[node name="FondoColor" type="ColorRect" parent="." unique_id=129000220]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.160784, 0.301961, 0.254902, 1)
+
 [node name="Fondo" type="TextureRect" parent="." unique_id=865424278]
 layout_mode = 1
 anchors_preset = 15
@@ -33,9 +43,9 @@ anchor_top = 0.287546
 anchor_right = 0.882968
 anchor_bottom = 0.336996
 offset_left = 21.40799
-offset_top = -7.2748413
+offset_top = 2.7251587
 offset_right = 21.407959
-offset_bottom = -7.2748413
+offset_bottom = 2.7251587
 theme_override_colors/font_color = Color(0.08, 0.08, 0.08, 1)
 theme_override_colors/font_placeholder_color = Color(0.35, 0.35, 0.35, 1)
 theme_override_styles/normal = SubResource("StyleBoxEmpty_input")
@@ -51,9 +61,9 @@ anchor_top = 0.415751
 anchor_right = 0.882968
 anchor_bottom = 0.465201
 offset_left = 20.40799
-offset_top = -9.505539
+offset_top = 1.494461
 offset_right = 20.407959
-offset_bottom = -5.208542
+offset_bottom = 5.791458
 theme_override_colors/font_color = Color(0.08, 0.08, 0.08, 1)
 theme_override_colors/font_placeholder_color = Color(0.35, 0.35, 0.35, 1)
 theme_override_styles/normal = SubResource("StyleBoxEmpty_input")
@@ -68,10 +78,10 @@ anchor_left = 0.530825
 anchor_top = 0.542125
 anchor_right = 0.882968
 anchor_bottom = 0.591575
-offset_left = 23.40799
-offset_top = -6.7474976
-offset_right = 23.407959
-offset_bottom = -6.7474976
+offset_left = 21.40799
+offset_top = 4.2525024
+offset_right = 18.407959
+offset_bottom = 4.2525024
 theme_override_colors/font_color = Color(0.08, 0.08, 0.08, 1)
 text = "Visitante"
 vertical_alignment = 1
@@ -87,61 +97,52 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
+[node name="FondoBotones" type="ColorRect" parent="." unique_id=2086399375]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.89
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.160784, 0.301961, 0.254902, 1)
+
 [node name="btn_login" type="Button" parent="." unique_id=994799117]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.219436
-anchor_top = 0.901099
-anchor_right = 0.339603
-anchor_bottom = 0.945055
-offset_left = -0.65856934
-offset_top = 5.4065247
-offset_right = -0.65856934
-offset_bottom = 5.406494
+anchor_left = 0.055
+anchor_top = 0.905
+anchor_right = 0.27
+anchor_bottom = 0.98
 tooltip_text = "Iniciar sesión"
-flat = true
 
 [node name="btn_forgot_password" type="Button" parent="." unique_id=1669900257]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.37304
-anchor_top = 0.901099
-anchor_right = 0.517241
-anchor_bottom = 0.945055
-offset_left = -0.118377686
-offset_top = 6.4065247
-offset_right = -0.118377686
-offset_bottom = 6.406494
+anchor_left = 0.285
+anchor_top = 0.905
+anchor_right = 0.5
+anchor_bottom = 0.98
 tooltip_text = "Recuperar cuenta"
-flat = true
 
 [node name="btn_google_login" type="Button" parent="." unique_id=1657623840]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.53814
-anchor_top = 0.901099
-anchor_right = 0.679206
-anchor_bottom = 0.945055
-offset_left = 0.38562012
-offset_top = 5.4065247
-offset_right = 0.38562012
-offset_bottom = 5.406494
+anchor_left = 0.515
+anchor_top = 0.905
+anchor_right = 0.73
+anchor_bottom = 0.98
 tooltip_text = "Iniciar con Google"
-flat = true
 
 [node name="btn_go_to_register" type="Button" parent="." unique_id=1901820947]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.713688
-anchor_top = 0.901099
-anchor_right = 0.835946
-anchor_bottom = 0.945055
-offset_left = -6.140503
-offset_top = 7.4065247
-offset_right = -6.140503
-offset_bottom = 7.406494
+anchor_left = 0.745
+anchor_top = 0.905
+anchor_right = 0.96
+anchor_bottom = 0.98
 tooltip_text = "Registrarse"
-flat = true
 
 [connection signal="pressed" from="btn_login" to="." method="_on_login_pressed"]
 [connection signal="pressed" from="btn_forgot_password" to="." method="_on_forgot_password_pressed"]
